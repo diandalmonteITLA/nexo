@@ -1,6 +1,7 @@
 ﻿using Infrastructure.Persistence.Context;
 using Core.Domain.Interfaces;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Persistence.Seeds;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,6 +34,7 @@ namespace Infrastructure.Persistence
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IProfessionalProfileRepository, ProfessionalProfileRepository>();
             services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+            services.AddScoped<IQuoteRequestRepository, QuoteRequestRepository>();
         }
 
         public static async Task RunDataSeedAsync(this IServiceProvider serviceProvider)
@@ -46,7 +48,7 @@ namespace Infrastructure.Persistence
 
                     context.Database.EnsureCreated();
 
-                    // await ProfessionalProfileSeeding.SeedAsync(context);
+                    await ProfessionalProfileSeeding.SeedAsync(context);
                 }
                 catch (Exception ex)
                 {

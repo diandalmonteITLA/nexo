@@ -10,6 +10,10 @@ public class NexoContext : DbContext
 
     public DbSet<ProfessionalProfile> ProfessionalProfiles { get; set; }
     public DbSet<ServiceRequest> ServiceRequests { get; set; }
+    public DbSet<QuoteRequest> QuoteRequests { get; set; }
+    public DbSet<QuoteRequestProfessional> QuoteRequestProfessionals { get; set; }
+    public DbSet<Quote> Quotes { get; set; }
+    public DbSet<QuoteRequestImage> QuoteRequestImages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

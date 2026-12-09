@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# User uploaded files (HU09 - quote request photos)
+Web/wwwroot/uploads/

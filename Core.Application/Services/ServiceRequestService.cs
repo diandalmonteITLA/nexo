@@ -1,0 +1,84 @@
+using Core.Application.DTOs.ServiceRequest;
+using Core.Application.Interfaces;
+using Core.Application.ViewModels.ServiceRequest;
+using Core.Domain.Entities;
+using Core.Domain.Enums;
+using Core.Domain.Interfaces;
+
+namespace Core.Application.Services
+{
+    public class ServiceRequestService : IServiceRequestService
+    {
+        private readonly IServiceRequestRepository _requestRepository;
+        private readonly IProfessionalProfileRepository _profileRepository;
+
+        public ServiceRequestService(
+            IServiceRequestRepository requestRepository,
+            IProfessionalProfileRepository profileRepository)
+        {
+            _requestRepository = requestRepository;
+            _profileRepository = profileRepository;
+        }
+
+        public async Task<(bool HasError, string? Error)> CreateAsync(CreateServiceRequestViewModel vm, string clientId)
+        {
+            if (vm.ScheduledDate.Date < DateTime.Today)
+            {
+                return (true, "La fecha del servicio no puede ser anterior al día de hoy.");
+            }
+
+            var professional = await _profileRepository.GetByIdAsync(vm.ProfessionalProfileId);
+            if (professional == null || !professional.IsActive)
+            {
+                return (true, "El profesional seleccionado no está disponible.");
+            }
+
+            var entity = new ServiceRequest
+            {
+                ClientId = clientId,
+                ProfessionalProfileId = vm.ProfessionalProfileId,
+                Description = vm.Description.Trim(),
+                ScheduledDate = vm.ScheduledDate.Date,
+                ScheduledTime = vm.ScheduledTime,
+                Address = vm.Address.Trim(),
+                Status = ServiceRequestStatus.Pending
+            };
+
+            await _requestRepository.AddAsync(entity);
+            return (false, null);
+        }
+
+        public async Task<List<ServiceRequestDto>> GetClientRequestsAsync(string clientId)
+        {
+            var requests = await _requestRepository.GetByClientIdAsync(clientId);
+
+            return requests.Select(r => new ServiceRequestDto
+            {
+                Id = r.Id,
+                ClientId = r.ClientId,
+                ProfessionalProfileId = r.ProfessionalProfileId,
+                ProfessionalSpecialty = r.ProfessionalProfile?.Specialty.ToString() ?? "General",
+                Description = r.Description,
+                ScheduledDate = r.ScheduledDate,
+                ScheduledTime = r.ScheduledTime,
+                Address = r.Address,
+                Status = r.Status,
+                CreatedAt = r.CreatedAt
+            }).ToList();
+        }
+
+        public async Task<List<ProfessionalOptionDto>> GetActiveProfessionalsAsync()
+        {
+            var professionals = await _profileRepository.GetAllAsync();
+
+            return professionals
+                .Where(p => p.IsActive)
+                .Select(p => new ProfessionalOptionDto
+                {
+                    Id = p.Id,
+                    DisplayText = $"Profesional #{p.Id} - {p.Specialty} ({p.Location ?? "Sin ubicación"})"
+                })
+                .ToList();
+        }
+    }
+}

@@ -1,0 +1,58 @@
+@model List<Core.Application.DTOs.ServiceRequest.ServiceRequestDto>
+@{
+    ViewData["Title"] = "Mis Solicitudes de Servicio";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Mis Servicios Agendados</h2>
+        <a asp-action="Create" class="btn btn-primary">+ Agendar Nuevo Servicio</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Aún no has agendado ningún servicio. Haz clic en <strong>"Agendar Nuevo Servicio"</strong> para comenzar.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Especialidad / Profesional</th>
+                        <th>Descripción</th>
+                        <th>Fecha y Hora</th>
+                        <th>Dirección</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.ProfessionalSpecialty (ID #@item.ProfessionalProfileId)</td>
+                            <td>@item.Description</td>
+                            <td>@item.ScheduledDate.ToString("dd/MM/yyyy") - @item.ScheduledTime</td>
+                            <td>@item.Address</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">@item.Status</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

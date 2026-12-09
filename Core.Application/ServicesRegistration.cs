@@ -9,6 +9,7 @@ namespace Core.Application
         public static void AddApplicationLayer(this IServiceCollection services)
         {
             services.AddScoped<IProfessionalProfileService, ProfessionalProfileService>();
+            services.AddScoped<IServiceRequestService, ServiceRequestService>();
         }
     }
 }

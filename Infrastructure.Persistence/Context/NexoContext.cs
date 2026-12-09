@@ -9,6 +9,7 @@ public class NexoContext : DbContext
     public NexoContext(DbContextOptions<NexoContext> options) : base(options) { }
 
     public DbSet<ProfessionalProfile> ProfessionalProfiles { get; set; }
+    public DbSet<ServiceRequest> ServiceRequests { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

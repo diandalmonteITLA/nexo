@@ -50,6 +50,20 @@
     </div>
     <br />
 
+    <div id="professional-location" lang="es">
+        <input asp-for="ApproximateLatitude" type="hidden" />
+        <input asp-for="ApproximateLongitude" type="hidden" />
+        <span asp-validation-for="ApproximateLatitude"></span>
+        <span asp-validation-for="ApproximateLongitude"></span>
+        <div id="profile-location-controls" hidden>
+            <p><strong>Ubicación aproximada para calcular distancias</strong></p>
+            <p>Actívala mientras estés en tu zona de servicio. La ubicación se guarda junto con el perfil.</p>
+            <button type="button" id="use-profile-location">Usar mi ubicación actual</button>
+            <button type="button" id="clear-profile-location">Quitar ubicación aproximada</button>
+            <p id="profile-location-status" role="status"></p>
+        </div>
+    </div>
+
     <div>
         <label asp-for="Description"></label> (<span id="descCount">0</span> / 1024)<br />
         <textarea asp-for="Description" id="descriptionInput" rows="5" cols="50" maxlength="1024"></textarea><br />
@@ -62,6 +76,7 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/approximate-location.js" asp-append-version="true"></script>
     <script>
         (function () {
             const textarea = document.getElementById('descriptionInput');

@@ -1,41 +1,101 @@
-﻿@model List<Core.Application.ViewModels.Client.ProfessionalSummaryViewModel>
+@using System.Globalization
+@using Core.Domain.Enums
+@model Core.Application.ViewModels.Client.ProfessionalSearchViewModel
 
 @{
-    ViewData["Title"] = "Profesionales";
+    ViewData["Title"] = "Buscar profesionales";
+    var hasFilters = Model.Category.HasValue || !string.IsNullOrWhiteSpace(Model.Query);
+    var culture = CultureInfo.GetCultureInfo("es-DO");
 }
 
-<div class="container mt-4">
-    <h2 class="mb-3">Profesionales disponibles</h2>
+<section class="py-4" lang="es" aria-labelledby="search-heading">
+    <h1 id="search-heading" class="h2 mb-4">Buscar profesionales</h1>
 
-    @if (Model == null || !Model.Any())
+    <form asp-controller="Client" asp-action="Index" method="get" role="search" class="row g-3 align-items-end mb-4">
+        <div class="col-md">
+            <label asp-for="Query" class="form-label">Palabra clave</label>
+            <input asp-for="Query" type="search" class="form-control" maxlength="120" placeholder="Ej. instalación eléctrica" />
+        </div>
+        <div class="col-md">
+            <label asp-for="Category" class="form-label">Categoría</label>
+            <select asp-for="Category" asp-items="@(Html.GetEnumSelectList<Specialty>().Where(option => option.Value != "0"))" class="form-select">
+                <option value="">Todas las categorías</option>
+            </select>
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </form>
+
+    @if (hasFilters)
     {
-        <div class="alert alert-secondary">
-            No hay perfiles profesionales registrados por el momento.
+        <a asp-controller="Client" asp-action="Index" class="d-inline-block mb-3">Limpiar búsqueda</a>
+    }
+
+    @if (Model.Results.Count == 0)
+    {
+        <div class="border rounded-3 p-4">
+            @if (hasFilters)
+            {
+                <h2 class="h5">No encontramos coincidencias</h2>
+                <p class="mb-0">Prueba con un término más general o selecciona otra categoría.</p>
+            }
+            else
+            {
+                <h2 class="h5">Aún no hay profesionales disponibles</h2>
+                <p class="mb-0">Vuelve a consultar más adelante.</p>
+            }
         </div>
     }
     else
     {
-        <div class="row">
-            @foreach (var prof in Model)
+        <h2 class="h5 mb-3">@(Model.Results.Count == 1 ? "1 profesional encontrado" : $"{Model.Results.Count} profesionales encontrados")</h2>
+
+        @if (Model.Results.Any(profile => profile.HasApproximateLocation))
+        {
+            <div id="client-distances" class="mb-3" data-url="@Url.Action("Distances", "Client")" hidden>
+                @Html.AntiForgeryToken()
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="calculate-distances">Calcular distancias desde mi ubicación</button>
+                <p id="distance-status" class="small mt-2 mb-0" role="status"></p>
+            </div>
+        }
+
+        <div class="row g-3">
+            @foreach (var profile in Model.Results)
             {
-                <div class="col-md-6 mb-3">
-                    <div class="card">
+                <div class="col-md-6">
+                    <article class="card rounded-3 h-100">
                         <div class="card-body">
-                            <h5 class="card-title mb-1">@prof.FullName</h5>
-                            <h6 class="card-subtitle mb-2 text-muted">
-                                @prof.Specialty — @prof.Location
-                            </h6>
-                            <p class="card-text">@prof.ShortDescription</p>
-                            <a asp-controller="Client"
-                               asp-action="Details"
-                               asp-route-id="@prof.Id"
-                               class="btn btn-sm btn-outline-primary">
-                                Ver perfil
-                            </a>
+                            <h3 class="h5 card-title mb-1">@profile.FullName</h3>
+                            <p class="text-body-secondary mb-2">@profile.Specialty · @profile.Location</p>
+                            <p>@profile.ShortDescription</p>
+                            <dl class="d-flex flex-wrap gap-4 mb-0">
+                                <div>
+                                    <dt class="small">Calificación</dt>
+                                    <dd class="mb-0">
+                                        @if (profile.AverageRating is decimal rating && rating is >= 1 and <= 5)
+                                        {
+                                            @rating.ToString("0.0", culture) <text>/ 5</text>
+                                        }
+                                        else
+                                        {
+                                            <text>Sin reseñas</text>
+                                        }
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="small">Distancia aproximada</dt>
+                                    <dd class="mb-0" data-distance-profile="@(profile.HasApproximateLocation ? profile.Id.ToString(CultureInfo.InvariantCulture) : null)">No disponible</dd>
+                                </div>
+                            </dl>
                         </div>
-                    </div>
+                    </article>
                 </div>
             }
         </div>
     }
-</div>
+</section>
+
+@section Scripts {
+    <script src="~/js/approximate-location.js" asp-append-version="true"></script>
+}

@@ -3,11 +3,16 @@ using Core.Application.Interfaces;
 using Core.Domain.Interfaces;
 using Core.Domain.Entities;
 using Core.Domain.Enums;
+using System.Globalization;
 
 namespace Core.Application.Services
 {
     public class ProfessionalProfileService : IProfessionalProfileService
     {
+        private static readonly CompareInfo SearchComparison = CultureInfo.GetCultureInfo("es-DO").CompareInfo;
+        private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+        private const double EarthRadiusKm = 6371;
+
         private readonly IProfessionalProfileRepository _profileRepository;
         private readonly IAccountService _accountService;
 
@@ -56,6 +61,8 @@ namespace Core.Application.Services
                 Description = profile.Description,
                 Specialty = profile.Specialty,
                 Location = profile.Location,
+                ApproximateLatitude = profile.ApproximateLatitude,
+                ApproximateLongitude = profile.ApproximateLongitude
             };
 
             return response;
@@ -72,26 +79,32 @@ namespace Core.Application.Services
                 return response;
             }
 
-            var profile = await _profileRepository.GetByUserIdAsync(dto.UserId);
-
-            if (profile == null)
+            var latitude = dto.ApproximateLatitude;
+            var longitude = dto.ApproximateLongitude;
+            if ((latitude.HasValue || longitude.HasValue)
+                && !(latitude is >= -90 and <= 90 && longitude is >= -180 and <= 180))
             {
-                profile = new ProfessionalProfile
-                {
-                    UserId = dto.UserId,
-                    Description = dto.Description?.Trim(),
-                    Specialty = dto.Specialty,
-                    Location = dto.Location?.Trim(),
-                    IsActive = true
-                };
+                response.HasError = true;
+                response.Error = "La ubicación aproximada no es válida.";
+                return response;
+            }
 
+            var profile = await _profileRepository.GetByUserIdAsync(dto.UserId);
+            var isNewProfile = profile == null;
+            profile ??= new ProfessionalProfile { UserId = dto.UserId };
+
+            profile.Description = dto.Description?.Trim();
+            profile.Specialty = dto.Specialty;
+            profile.Location = dto.Location?.Trim();
+            profile.ApproximateLatitude = latitude.HasValue ? Math.Round(latitude.Value, 2) : null;
+            profile.ApproximateLongitude = longitude.HasValue ? Math.Round(longitude.Value, 2) : null;
+
+            if (isNewProfile)
+            {
                 await _profileRepository.AddAsync(profile);
             }
             else
             {
-                profile.Description = dto.Description?.Trim();
-                profile.Specialty = dto.Specialty;
-                profile.Location = dto.Location?.Trim();
                 profile.UpdatedAt = DateTime.UtcNow;
 
                 await _profileRepository.UpdateAsync(profile);
@@ -126,17 +139,27 @@ namespace Core.Application.Services
             return result;
         }
 
-        public async Task<List<ProfessionalSummaryDto>> GetAllSummariesAsync()
+        public async Task<List<ProfessionalSummaryDto>> SearchSummariesAsync(string? query, Specialty? category)
         {
-            var profiles = await _profileRepository.GetAllAsync();
+            var profiles = await _profileRepository.GetAllActiveAsync();
+            var keywords = query?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
             var summaries = new List<ProfessionalSummaryDto>();
 
-            foreach (var profile in profiles)
+            foreach (var profile in profiles.Where(profile => !category.HasValue || profile.Specialty == category))
             {
                 var user = await _accountService.GetUserById(profile.UserId);
                 if (user == null) continue;
 
+                var fullName = $"{user.Name} {user.LastName}".Trim();
+                var specialty = profile.Specialty.GetDisplayName();
                 var description = profile.Description ?? string.Empty;
+                if (!keywords.All(keyword => ContainsKeyword(fullName, keyword)
+                    || ContainsKeyword(specialty, keyword)
+                    || ContainsKeyword(description, keyword)))
+                {
+                    continue;
+                }
+
                 var shortDescription = description.Length > 140
                     ? description[..140].TrimEnd() + "..."
                     : description;
@@ -145,14 +168,51 @@ namespace Core.Application.Services
                 {
                     Id = profile.Id,
                     UserId = profile.UserId,
-                    FullName = $"{user.Name} {user.LastName}".Trim(),
+                    FullName = fullName,
                     Specialty = profile.Specialty,
                     Location = string.IsNullOrWhiteSpace(profile.Location) ? "Ubicación no especificada" : profile.Location,
-                    ShortDescription = string.IsNullOrWhiteSpace(shortDescription) ? "Sin descripción disponible." : shortDescription
+                    ShortDescription = string.IsNullOrWhiteSpace(shortDescription) ? "Sin descripción disponible." : shortDescription,
+                    AverageRating = profile.AverageRating,
+                    HasApproximateLocation = profile.ApproximateLatitude.HasValue && profile.ApproximateLongitude.HasValue
                 });
             }
 
             return summaries;
+        }
+
+        public async Task<Dictionary<int, double>> GetDistancesAsync(double latitude, double longitude, IReadOnlySet<int> profileIds)
+        {
+            var profiles = await _profileRepository.GetAllActiveAsync();
+            var distances = new Dictionary<int, double>();
+
+            foreach (var profile in profiles)
+            {
+                if (profileIds.Contains(profile.Id)
+                    && profile.ApproximateLatitude is double profileLatitude
+                    && profile.ApproximateLongitude is double profileLongitude)
+                {
+                    distances[profile.Id] = DistanceInKilometers(latitude, longitude, profileLatitude, profileLongitude);
+                }
+            }
+
+            return distances;
+        }
+
+        private static bool ContainsKeyword(string value, string keyword)
+        {
+            return SearchComparison.IndexOf(value, keyword, SearchOptions) >= 0;
+        }
+
+        private static double DistanceInKilometers(double latitude, double longitude, double targetLatitude, double targetLongitude)
+        {
+            var latitudeDifference = double.DegreesToRadians(targetLatitude - latitude);
+            var longitudeDifference = double.DegreesToRadians(targetLongitude - longitude);
+            var haversine = Math.Pow(Math.Sin(latitudeDifference / 2), 2)
+                + Math.Cos(double.DegreesToRadians(latitude)) * Math.Cos(double.DegreesToRadians(targetLatitude))
+                * Math.Pow(Math.Sin(longitudeDifference / 2), 2);
+
+            var kilometers = 2 * EarthRadiusKm * Math.Asin(Math.Sqrt(Math.Clamp(haversine, 0, 1)));
+            return Math.Round(kilometers, 1);
         }
     }
 }

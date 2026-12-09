@@ -7,5 +7,7 @@
         public string Specialty { get; set; } = string.Empty;
         public string Location { get; set; } = string.Empty;
         public string ShortDescription { get; set; } = string.Empty;
+        public decimal? AverageRating { get; set; }
+        public bool HasApproximateLocation { get; set; }
     }
 }

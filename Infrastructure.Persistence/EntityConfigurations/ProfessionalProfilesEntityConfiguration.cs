@@ -25,6 +25,8 @@ public class ProfessionalProfileEntityConfiguration : IEntityTypeConfiguration<P
             .IsRequired();
         builder.Property(p => p.Location)
             .HasMaxLength(150);
+        builder.Property(p => p.AverageRating)
+            .HasPrecision(3, 2);
         builder.Property(p => p.IsActive)
             .IsRequired()
             .HasDefaultValue(true);

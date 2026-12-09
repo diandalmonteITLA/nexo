@@ -28,14 +28,11 @@ namespace Infrastructure.Persistence
                     contextLifetime: ServiceLifetime.Scoped,
                     optionsLifetime: ServiceLifetime.Scoped
                 );
-
-
             }
-
-
 
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IProfessionalProfileRepository, ProfessionalProfileRepository>();
+            services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
         }
 
         public static async Task RunDataSeedAsync(this IServiceProvider serviceProvider)
@@ -57,7 +54,5 @@ namespace Infrastructure.Persistence
                 }
             }
         }
-
-
     }
 }

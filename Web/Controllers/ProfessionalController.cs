@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using Core.Application.DTOs.Professional;
 using Core.Application.Interfaces;
 using Core.Application.ViewModels.Professional;
@@ -68,7 +69,6 @@ namespace Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                // Re-populate read-only identity fields if validation fails
                 var current = await _profileService.GetProfileByUserIdAsync(userId);
                 if (current.Profile != null)
                 {
@@ -76,6 +76,7 @@ namespace Web.Controllers
                     vm.Email = current.Profile.Email;
                     vm.PhoneNumber = current.Profile.PhoneNumber;
                 }
+
                 return View(vm);
             }
 
@@ -98,6 +99,12 @@ namespace Web.Controllers
 
             TempData["SuccessMessage"] = "Your profile has been updated successfully.";
             return RedirectToAction(nameof(Profile));
+        }
+
+        [HttpGet]
+        public IActionResult Works()
+        {
+            return View();
         }
     }
 }

@@ -1,4 +1,6 @@
-@model List<Core.Application.ViewModels.Client.ProfessionalSummaryViewModel>
+@model Core.Application.ViewModels.Client.ProfessionalSearchViewModel
+@using System.Globalization
+@using Core.Domain.Enums
 
 @{
     ViewData["Title"] = "Buscar profesionales";
@@ -102,7 +104,7 @@
             }
         </div>
     }
-</section>
+</div>
 
 @section Scripts {
     <script src="~/js/approximate-location.js" asp-append-version="true"></script>

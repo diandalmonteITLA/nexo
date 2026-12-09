@@ -29,3 +29,49 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.rating-stars {
+  display: inline-flex;
+  gap: 0.25rem;
+  font-size: 2rem;
+}
+
+.rating-label {
+  color: #adb5bd;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.rating-label.selected,
+.rating-label:hover {
+  color: #ffc107;
+}
+
+.rating-option:focus-visible + .rating-label {
+  outline: 2px solid #0d6efd;
+  outline-offset: 3px;
+}
+
+.review-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.review-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 0.375rem;
+  object-fit: cover;
+}
+
+.review-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.review-rating {
+  font-size: 1.25rem;
+}

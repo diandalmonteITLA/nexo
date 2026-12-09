@@ -12,16 +12,32 @@ namespace Web.Controllers
     public class ProfessionalController : Controller
     {
         private readonly IProfessionalProfileService _profileService;
+        private readonly IServiceRequestService _serviceRequestService;
 
-        public ProfessionalController(IProfessionalProfileService profileService)
+        public ProfessionalController(
+            IProfessionalProfileService profileService,
+            IServiceRequestService serviceRequestService)
         {
             _profileService = profileService;
+            _serviceRequestService = serviceRequestService;
         }
 
         [HttpGet]
         public IActionResult Index()
         {
             return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ServiceRequests()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            return View(await _serviceRequestService.GetProfessionalRequestsAsync(userId));
         }
 
         [HttpGet]

@@ -33,6 +33,7 @@ namespace Infrastructure.Persistence
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IProfessionalProfileRepository, ProfessionalProfileRepository>();
             services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+            services.AddScoped<IServiceReviewRepository, ServiceReviewRepository>();
         }
 
         public static async Task RunDataSeedAsync(this IServiceProvider serviceProvider)

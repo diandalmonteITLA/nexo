@@ -1,0 +1,59 @@
+@model List<Core.Application.DTOs.ServiceRequest.ServiceRequestDto>
+@{
+    ViewData["Title"] = "Solicitudes recibidas";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Solicitudes recibidas</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al inicio</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="status">@TempData["SuccessMessage"]</div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Aún no has recibido solicitudes de servicio.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Descripción</th>
+                        <th>Fecha y hora</th>
+                        <th>Dirección</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Description</td>
+                            <td>@item.ScheduledDate.ToString("dd/MM/yyyy") - @item.ScheduledTime</td>
+                            <td>@item.Address</td>
+                            <td>@item.Status</td>
+                            <td>
+                                @if (item.Status == Core.Domain.Enums.ServiceRequestStatus.Completed)
+                                {
+                                    <a asp-controller="Review" asp-action="Create" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Calificar cliente</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Calificación disponible al completar</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

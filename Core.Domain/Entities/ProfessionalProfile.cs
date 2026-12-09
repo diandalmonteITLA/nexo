@@ -17,6 +17,10 @@ namespace Core.Domain.Entities
         [MaxLength(150)]
         public string? Location { get; set; }
 
+        public double? ApproximateLatitude { get; set; }
+        public double? ApproximateLongitude { get; set; }
+        public decimal? AverageRating { get; set; }
+
         /*
         [MaxLength(500)]
         public string? ProfilePictureUrl { get; set; }

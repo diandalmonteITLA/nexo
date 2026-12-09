@@ -48,7 +48,9 @@ namespace Web.Controllers
                 PhoneNumber = response.Profile.PhoneNumber,
                 Description = response.Profile.Description,
                 Specialty = response.Profile.Specialty,
-                Location = response.Profile.Location
+                Location = response.Profile.Location,
+                ApproximateLatitude = response.Profile.ApproximateLatitude,
+                ApproximateLongitude = response.Profile.ApproximateLongitude
             };
 
             return View(viewModel);
@@ -82,7 +84,9 @@ namespace Web.Controllers
                 UserId = userId,
                 Description = vm.Description,
                 Specialty = vm.Specialty,
-                Location = vm.Location
+                Location = vm.Location,
+                ApproximateLatitude = vm.ApproximateLatitude,
+                ApproximateLongitude = vm.ApproximateLongitude
             };
 
             var response = await _profileService.UpdateProfileAsync(updateDto);

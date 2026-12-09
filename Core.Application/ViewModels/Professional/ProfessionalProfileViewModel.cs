@@ -30,6 +30,12 @@ namespace Core.Application.ViewModels.Professional
         [MaxLength(150, ErrorMessage = "Location cannot exceed 150 characters.")]
         public string? Location { get; set; }
 
+        [Range(-90, 90, ErrorMessage = "La latitud no es válida.")]
+        public double? ApproximateLatitude { get; set; }
+
+        [Range(-180, 180, ErrorMessage = "La longitud no es válida.")]
+        public double? ApproximateLongitude { get; set; }
+
         /*
         public string? ProfilePictureUrl { get; set; }
         public double AverageRating { get; set; }

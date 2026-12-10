@@ -44,6 +44,14 @@ namespace Core.Application.Services
                 Status = ServiceRequestStatus.Pending
             };
 
+            entity.History.Add(new ServiceRequestHistory
+            {
+                PreviousStatus = null,
+                NewStatus = ServiceRequestStatus.Pending,
+                ChangedByUserId = clientId,
+                Comment = "Solicitud creada por el cliente."
+            });
+
             await _requestRepository.AddAsync(entity);
             return (false, null);
         }
@@ -68,19 +76,20 @@ namespace Core.Application.Services
         {
             var requests = await _requestRepository.GetByClientIdAsync(clientId);
 
-            return requests.Select(ToDto).ToList();
-        }
-
-        public async Task<List<ServiceRequestDto>> GetProfessionalRequestsAsync(string professionalUserId)
-        {
-            var profile = await _profileRepository.GetByUserIdAsync(professionalUserId);
-            if (profile == null)
+            return requests.Select(r => new ServiceRequestDto
             {
-                return [];
-            }
-
-            var requests = await _requestRepository.GetByProfessionalProfileIdAsync(profile.Id);
-            return requests.Select(ToDto).ToList();
+                Id = r.Id,
+                ClientId = r.ClientId,
+                ProfessionalProfileId = r.ProfessionalProfileId,
+                ProfessionalSpecialty = r.ProfessionalProfile?.Specialty.ToString() ?? "General",
+                Description = r.Description,
+                ScheduledDate = r.ScheduledDate,
+                ScheduledTime = r.ScheduledTime,
+                Address = r.Address,
+                Status = r.Status,
+                StatusReason = r.StatusReason,
+                CreatedAt = r.CreatedAt
+            }).ToList();
         }
 
         public async Task<List<ProfessionalOptionDto>> GetActiveProfessionalsAsync()
@@ -95,23 +104,6 @@ namespace Core.Application.Services
                     DisplayText = $"Profesional #{p.Id} - {p.Specialty} ({p.Location ?? "Sin ubicación"})"
                 })
                 .ToList();
-        }
-
-        private static ServiceRequestDto ToDto(ServiceRequest request)
-        {
-            return new ServiceRequestDto
-            {
-                Id = request.Id,
-                ClientId = request.ClientId,
-                ProfessionalProfileId = request.ProfessionalProfileId,
-                ProfessionalSpecialty = request.ProfessionalProfile?.Specialty.ToString() ?? "General",
-                Description = request.Description,
-                ScheduledDate = request.ScheduledDate,
-                ScheduledTime = request.ScheduledTime,
-                Address = request.Address,
-                Status = request.Status,
-                CreatedAt = request.CreatedAt
-            };
         }
     }
 }

@@ -17,6 +17,18 @@
         </div>
     }
 
+    @{
+        var notifications = ViewData["Notifications"] as List<Core.Application.DTOs.Notification.UserNotificationDto>
+            ?? new List<Core.Application.DTOs.Notification.UserNotificationDto>();
+    }
+    @foreach (var notification in notifications)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <strong>@notification.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"):</strong> @notification.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
     @if (!Model.Any())
     {
         <div class="alert alert-info">
@@ -35,7 +47,6 @@
                         <th>Fecha y Hora</th>
                         <th>Dirección</th>
                         <th>Estado</th>
-                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -48,10 +59,11 @@
                             <td>@item.ScheduledDate.ToString("dd/MM/yyyy") - @item.ScheduledTime</td>
                             <td>@item.Address</td>
                             <td>
-                                <span class="badge bg-warning text-dark">@item.Status</span>
-                            </td>
-                            <td>
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Ver detalles</a>
+                                <partial name="_ServiceRequestStatusBadge" model="item.Status" />
+                                @if (!string.IsNullOrWhiteSpace(item.StatusReason))
+                                {
+                                    <div class="small text-muted mt-1">Motivo: @item.StatusReason</div>
+                                }
                             </td>
                         </tr>
                     }

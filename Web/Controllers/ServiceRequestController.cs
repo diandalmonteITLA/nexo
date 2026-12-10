@@ -11,14 +11,14 @@ namespace Web.Controllers
     public class ServiceRequestController : Controller
     {
         private readonly IServiceRequestService _serviceRequestService;
-        private readonly IServiceReviewService _serviceReviewService;
+        private readonly INotificationService _notificationService;
 
         public ServiceRequestController(
             IServiceRequestService serviceRequestService,
-            IServiceReviewService serviceReviewService)
+            INotificationService notificationService)
         {
             _serviceRequestService = serviceRequestService;
-            _serviceReviewService = serviceReviewService;
+            _notificationService = notificationService;
         }
 
         [HttpGet]
@@ -31,20 +31,11 @@ namespace Web.Controllers
             }
 
             var requests = await _serviceRequestService.GetClientRequestsAsync(clientId);
+
+            // HU11: avisos de cambios de estado hechos por el profesional (se marcan como leídos al mostrarse).
+            ViewData["Notifications"] = await _notificationService.GetUnreadAndMarkAsReadAsync(clientId);
+
             return View(requests);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Details(int id)
-        {
-            var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(clientId))
-            {
-                return RedirectToAction("Index", "Login");
-            }
-
-            var page = await _serviceReviewService.GetReviewPageAsync(id, clientId);
-            return page == null || page.Request.ClientId != clientId ? NotFound() : View(page);
         }
 
         [HttpGet]

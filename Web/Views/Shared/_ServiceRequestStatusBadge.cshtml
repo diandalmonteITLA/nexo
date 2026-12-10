@@ -1,0 +1,15 @@
+@using Core.Domain.Enums
+@model ServiceRequestStatus
+@{
+    var css = Model switch
+    {
+        ServiceRequestStatus.Pending => "bg-warning text-dark",
+        ServiceRequestStatus.Accepted => "bg-primary",
+        ServiceRequestStatus.InProgress => "bg-info text-dark",
+        ServiceRequestStatus.Completed => "bg-success",
+        ServiceRequestStatus.Rejected => "bg-danger",
+        ServiceRequestStatus.Cancelled => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+}
+<span class="badge @css">@Model.GetDisplayName()</span>

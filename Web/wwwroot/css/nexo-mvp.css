@@ -1,0 +1,715 @@
+:root {
+    --nexo-blue: #1050c9;
+    --nexo-header: #2b64cf;
+    --nexo-sky: #addcfe;
+    --nexo-ink: #122646;
+    --nexo-muted: #4b5d75;
+    --nexo-line: #cfdaec;
+    --nexo-field-line: #8295b0;
+    --nexo-danger: #9e2429;
+    --nexo-surface: #fff;
+    --nexo-radius: 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--nexo-ink);
+    scroll-padding-bottom: 5rem;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+}
+
+h1, h2, h3, p, dl, dd {
+    margin: 0;
+}
+
+h1, h2, h3 {
+    line-height: 1.18;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(1.875rem, 5vw, 2.625rem);
+    letter-spacing: -.04em;
+}
+
+h2 {
+    font-size: clamp(1.125rem, 3vw, 1.375rem);
+    letter-spacing: -.02em;
+}
+
+h3 {
+    font-size: 1.125rem;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .75;
+    cursor: wait;
+}
+
+a {
+    color: var(--nexo-blue);
+}
+
+:focus-visible {
+    outline: 3px solid var(--nexo-ink);
+    outline-offset: 3px;
+}
+
+.nexo-explore :focus-visible,
+.nexo-header :focus-visible {
+    outline-color: var(--nexo-sky);
+}
+
+.nexo-explore :is(.nexo-profile, .nexo-nav) :focus-visible,
+.nexo-explore .nexo-skip:focus-visible {
+    outline-color: var(--nexo-ink);
+}
+
+.nexo-wrap {
+    width: min(100% - 2rem, 66rem);
+    margin-inline: auto;
+}
+
+.nexo-skip {
+    position: fixed;
+    z-index: 2;
+    inset: .75rem auto auto 1rem;
+    transform: translateY(calc(-100% - 1rem));
+    padding: .65rem .85rem;
+    background: var(--nexo-surface);
+    color: var(--nexo-ink);
+    border-radius: .5rem;
+}
+
+.nexo-skip:focus {
+    transform: none;
+}
+
+.nexo-header {
+    background: var(--nexo-header);
+    color: #fff;
+    border-bottom: 1px solid rgb(255 255 255 / 25%);
+}
+
+.nexo-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.25rem;
+    gap: 1rem;
+}
+
+.nexo-brand {
+    color: inherit;
+    font-size: 1.875rem;
+    font-weight: 800;
+    letter-spacing: -.06em;
+    text-decoration: none;
+}
+
+.nexo-main {
+    flex: 1;
+}
+
+.nexo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: .55rem .9rem;
+    border: 1px solid transparent;
+    border-radius: .625rem;
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+}
+
+.nexo-button-primary {
+    background: var(--nexo-blue);
+    color: #fff;
+}
+
+.nexo-button-primary:hover {
+    background: #0c3d99;
+}
+
+.nexo-button-light {
+    background: var(--nexo-sky);
+    color: var(--nexo-ink);
+}
+
+.nexo-button-light:hover {
+    background: #d4eeff;
+}
+
+.nexo-button-outline {
+    background: transparent;
+    border-color: rgb(255 255 255 / 70%);
+    color: #fff;
+}
+
+.nexo-button-outline:hover {
+    background: rgb(255 255 255 / 13%);
+}
+
+.nexo-auth, .nexo-workspace {
+    background: #eef5ff;
+}
+
+.nexo-auth .nexo-main {
+    display: grid;
+    place-items: center;
+    padding-block: clamp(1.5rem, 6vw, 4rem);
+}
+
+.nexo-auth-panel, .nexo-work-panel {
+    width: min(100%, var(--nexo-panel-width, 27rem));
+    padding: clamp(1.125rem, 5vw, 2.25rem);
+    background: var(--nexo-surface);
+    border: 1px solid var(--nexo-line);
+    border-radius: var(--nexo-radius);
+    box-shadow: 0 16px 44px rgb(21 61 126 / 8%);
+    overflow-wrap: anywhere;
+}
+
+.nexo-register-panel {
+    --nexo-panel-width: 40rem;
+}
+
+.nexo-auth-heading, .nexo-page-heading {
+    margin-bottom: 1.5rem;
+}
+
+.nexo-auth-heading p, .nexo-page-heading p, .nexo-auth-switch {
+    color: var(--nexo-muted);
+    margin-top: .5rem;
+}
+
+.nexo-form, .nexo-register-fields, .nexo-field-row {
+    display: grid;
+    gap: 1rem;
+}
+
+.nexo-field {
+    display: grid;
+    align-content: start;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.nexo-field label, .nexo-role legend, .nexo-search label {
+    font-size: .9375rem;
+    font-weight: 650;
+}
+
+.nexo-field :is(input, select, textarea), .nexo-search input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.875rem;
+    padding: .55rem .75rem;
+    border: 1px solid var(--nexo-field-line);
+    border-radius: .625rem;
+    color: var(--nexo-ink);
+    background: var(--nexo-surface);
+}
+
+.nexo-field :is(input, select, textarea).input-validation-error {
+    border-color: var(--nexo-danger);
+}
+
+.nexo-field textarea {
+    resize: vertical;
+}
+
+.nexo-field-hint {
+    color: var(--nexo-muted);
+    font-size: .8125rem;
+}
+
+.nexo-field-error, .nexo-form-error {
+    color: var(--nexo-danger);
+    font-size: .875rem;
+}
+
+.nexo-form-error, .nexo-notice {
+    padding: .75rem;
+    border-radius: .5rem;
+    background: #fff0f0;
+}
+
+.nexo-form-error ul {
+    margin: 0;
+    padding-inline-start: 1.125rem;
+}
+
+.nexo-notice {
+    margin-bottom: 1rem;
+    color: #19513f;
+    background: #e6f6ed;
+}
+
+.validation-summary-valid, .field-validation-valid, [hidden] {
+    display: none;
+}
+
+.nexo-role {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.nexo-role legend {
+    margin-bottom: .375rem;
+    padding: 0;
+}
+
+.nexo-role-options {
+    display: grid;
+    gap: .625rem;
+}
+
+.nexo-role-option {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .625rem .75rem;
+    border: 1px solid var(--nexo-field-line);
+    border-radius: .625rem;
+    cursor: pointer;
+}
+
+.nexo-role-option:has(:checked) {
+    border-color: var(--nexo-blue);
+    background: #eef5ff;
+}
+
+.nexo-role-option input {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--nexo-blue);
+}
+
+.nexo-role-option small {
+    display: block;
+    color: var(--nexo-muted);
+    font-size: .8125rem;
+}
+
+.nexo-auth-submit {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: .25rem;
+}
+
+.nexo-auth-switch {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--nexo-line);
+    text-align: center;
+    font-size: .9375rem;
+}
+
+.nexo-auth-switch a {
+    font-weight: 700;
+    text-underline-offset: .18em;
+}
+
+.nexo-explore {
+    color: #fff;
+    background: linear-gradient(155deg, var(--nexo-header), #194db6);
+}
+
+.nexo-explore .nexo-main {
+    padding-block: clamp(1.5rem, 3vw, 2rem) 1.75rem;
+}
+
+.nexo-search {
+    display: grid;
+    gap: .375rem;
+    margin-top: 1.25rem;
+    max-width: 43rem;
+}
+
+.nexo-search-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+}
+
+.nexo-search input {
+    min-height: 3rem;
+    border-color: transparent;
+}
+
+.nexo-search input::placeholder {
+    color: var(--nexo-muted);
+}
+
+.nexo-categories {
+    margin-top: 1.5rem;
+}
+
+.nexo-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.375rem, 2vw, 1rem);
+    margin-top: .75rem;
+}
+
+.nexo-category-tile {
+    display: grid;
+    align-content: start;
+    padding: 0;
+    min-width: 0;
+    border: 2px solid #fff;
+    border-radius: var(--nexo-radius);
+    background: var(--nexo-surface);
+    color: var(--nexo-ink);
+    overflow: hidden;
+    text-align: left;
+}
+
+.nexo-category-tile img {
+    display: block;
+    width: 100%;
+    height: clamp(3.5rem, 16vw, 7.25rem);
+    object-fit: cover;
+}
+
+.nexo-category-tile span {
+    align-content: center;
+    min-height: 2.5rem;
+    padding: .3rem clamp(.2rem, 2vw, 1rem);
+    font-size: clamp(.75rem, 2.5vw, 1rem);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.nexo-category-tile:hover,
+.nexo-category-tile[aria-pressed="true"] {
+    background: var(--nexo-sky);
+}
+
+.nexo-category-tile[aria-pressed="true"] {
+    border-color: var(--nexo-ink);
+}
+
+.nexo-category-disclosure {
+    margin-top: .5rem;
+}
+
+.nexo-category-disclosure summary {
+    display: list-item;
+    width: fit-content;
+    padding: .65rem .25rem;
+    cursor: pointer;
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+.nexo-category-options, .nexo-results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.nexo-category-options button {
+    min-height: 2.75rem;
+    padding: .4rem .8rem;
+    color: inherit;
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 2rem;
+    font-size: .875rem;
+}
+
+.nexo-category-options button:hover,
+.nexo-category-options button[aria-pressed="true"] {
+    background: var(--nexo-sky);
+    color: var(--nexo-ink);
+}
+
+.nexo-results {
+    margin-top: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 35%);
+}
+
+.nexo-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+    margin-bottom: .875rem;
+}
+
+.nexo-results-heading p, #distance-status {
+    margin-top: .25rem;
+    font-size: .875rem;
+}
+
+.nexo-distance {
+    margin-bottom: .875rem;
+}
+
+.nexo-profile-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.nexo-empty, .nexo-profile {
+    background: var(--nexo-surface);
+    color: var(--nexo-ink);
+    border-radius: var(--nexo-radius);
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.nexo-empty p {
+    margin-top: .375rem;
+    color: var(--nexo-muted);
+}
+
+.nexo-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.nexo-specialty {
+    margin-top: .25rem;
+    color: var(--nexo-blue);
+    font-weight: 700;
+}
+
+.nexo-location, .nexo-profile-meta dt {
+    color: var(--nexo-muted);
+    font-size: .8125rem;
+}
+
+.nexo-profile-description {
+    font-size: .9375rem;
+}
+
+.nexo-profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: .5rem 1.25rem;
+    margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid var(--nexo-line);
+}
+
+.nexo-profile-meta dd {
+    font-weight: 700;
+}
+
+.nexo-profile-action {
+    align-self: stretch;
+}
+
+.nexo-nav {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    background: var(--nexo-surface);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--nexo-line);
+}
+
+.nexo-nav-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+    max-width: 28rem;
+    padding-block: .375rem;
+}
+
+.nexo-nav-professional {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.nexo-nav a {
+    align-content: center;
+    min-height: 2.75rem;
+    padding: .25rem .5rem;
+    border-radius: .625rem;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.nexo-nav-professional a {
+    padding-inline: .25rem;
+    font-size: .9375rem;
+}
+
+.nexo-nav a:hover,
+.nexo-nav a[aria-current="page"] {
+    background: var(--nexo-sky);
+    color: var(--nexo-ink);
+}
+
+.nexo-workspace .nexo-main {
+    padding-block: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.nexo-work-panel {
+    --nexo-panel-width: 44rem;
+    margin-inline: auto;
+}
+
+.nexo-professional-options {
+    display: grid;
+    gap: .875rem;
+}
+
+.nexo-professional-option {
+    display: grid;
+    align-content: start;
+    gap: .25rem;
+    padding: 1rem;
+    border: 1px solid var(--nexo-line);
+    border-radius: .75rem;
+    background: #f4f8ff;
+    text-decoration: none;
+}
+
+.nexo-professional-option:hover {
+    border-color: var(--nexo-blue);
+    background: #e6efff;
+}
+
+.nexo-professional-option span {
+    color: var(--nexo-muted);
+    font-size: .875rem;
+}
+
+.nexo-page-section {
+    padding-top: 1rem;
+    border-top: 1px solid var(--nexo-line);
+}
+
+.nexo-page-section h2 {
+    margin-bottom: .75rem;
+}
+
+.nexo-profile-account {
+    margin-top: 1.5rem;
+}
+
+.nexo-account-details, .nexo-service-details {
+    display: grid;
+    gap: .625rem 1rem;
+}
+
+.nexo-account-details dt, .nexo-service-details dt,
+.nexo-location-settings p {
+    color: var(--nexo-muted);
+    font-size: .875rem;
+}
+
+.nexo-account-details dd, .nexo-service-details dd {
+    font-weight: 650;
+}
+
+.nexo-location-settings {
+    display: grid;
+    gap: .5rem;
+    padding: .875rem;
+    border: 1px solid var(--nexo-line);
+    border-radius: .75rem;
+    background: #f4f8ff;
+}
+
+.nexo-location-settings p:empty {
+    display: none;
+}
+
+.nexo-page-actions, .nexo-service-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .625rem;
+}
+
+.nexo-button-secondary {
+    background: var(--nexo-surface);
+    border-color: var(--nexo-field-line);
+    color: var(--nexo-blue);
+}
+
+.nexo-button-secondary:hover {
+    background: #eef5ff;
+}
+
+.nexo-service-list {
+    display: grid;
+    gap: .875rem;
+}
+
+.nexo-service {
+    display: grid;
+    gap: .625rem;
+    padding: 1rem;
+    border: 1px solid var(--nexo-line);
+    border-radius: .75rem;
+}
+
+.nexo-service-description {
+    white-space: pre-line;
+}
+
+.nexo-service-status {
+    padding: .2rem .55rem;
+    border-radius: 1rem;
+    background: #e6efff;
+    color: var(--nexo-ink);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+@media (min-width: 34rem) {
+    .nexo-register-fields, .nexo-role-options, .nexo-profile-grid,
+    .nexo-field-row, .nexo-account-details, .nexo-service-details,
+    .nexo-professional-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nexo-empty, .nexo-profile {
+        padding: 1.25rem;
+    }
+}
+
+@media (min-width: 58rem) {
+    .nexo-profile-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

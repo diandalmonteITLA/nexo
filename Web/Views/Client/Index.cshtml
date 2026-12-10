@@ -1,104 +1,138 @@
-@model List<Core.Application.ViewModels.Client.ProfessionalSummaryViewModel>
+@using System.Globalization
+@using Core.Domain.Enums
+@model Core.Application.ViewModels.Client.ProfessionalSearchViewModel
 
 @{
-    ViewData["Title"] = "Buscar profesionales";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Explorar profesionales";
+    ViewData["NexoExplore"] = true;
+
+    // Las miniaturas proceden de la diapositiva 8 de Presentacion_IdeaBase.pdf.
+    var popular = new[]
+    {
+        (Category: Specialty.Electrical, Image: "electricidad.jpg"),
+        (Category: Specialty.Gardening, Image: "jardineria.jpg"),
+        (Category: Specialty.HomeCleaning, Image: "limpieza.jpg")
+    };
+    var otherCategories = Enum.GetValues<Specialty>()
+        .Where(category => category != Specialty.None && popular.All(tile => tile.Category != category))
+        .ToArray();
+    var showOtherCategories = Model.Category is Specialty selected && otherCategories.Contains(selected);
     var hasFilters = Model.Category.HasValue || !string.IsNullOrWhiteSpace(Model.Query);
     var culture = CultureInfo.GetCultureInfo("es-DO");
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h2 class="mb-0">Profesionales disponibles</h2>
-        <div class="d-flex gap-2">
-            <a asp-controller="ServiceRequest" asp-action="Create" class="btn btn-primary">
-                Solicitar y Agendar Servicio
-            </a>
-            <a asp-controller="ServiceRequest" asp-action="Index" class="btn btn-outline-secondary">
-                Ver Mis Solicitudes
-            </a>
-        </div>
-    </div>
+<section class="nexo-discover" aria-labelledby="explore-title">
+    <h1 id="explore-title">Explorar profesionales</h1>
 
-    <form asp-controller="Client" asp-action="Index" method="get" role="search" class="row g-3 align-items-end mb-4">
-        <div class="col-md">
-            <label asp-for="Query" class="form-label">Palabra clave</label>
-            <input asp-for="Query" type="search" class="form-control" maxlength="120" placeholder="Ej. instalación eléctrica" />
-        </div>
-        <div class="col-md">
-            <label asp-for="Category" class="form-label">Categoría</label>
-            <select asp-for="Category" asp-items="@(Html.GetEnumSelectList<Specialty>().Where(option => option.Value != "0"))" class="form-select">
-                <option value="">Todas las categorías</option>
-            </select>
-        </div>
-        <div class="col-md-auto">
-            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+    <form asp-controller="Client" asp-action="Index" method="get" role="search" id="nexo-search" class="nexo-search">
+        <label asp-for="Query">¿Qué servicio necesitas?</label>
+        <div class="nexo-search-controls">
+            <input asp-for="Query" type="search" maxlength="120" placeholder="Ej. instalación eléctrica" />
+            <button type="submit" class="nexo-button nexo-button-light" name="category" value="@Model.Category">Buscar</button>
         </div>
     </form>
 
-    @if (hasFilters)
-    {
-        <a asp-controller="Client" asp-action="Index" class="d-inline-block mb-3">Limpiar búsqueda</a>
-    }
+    <section class="nexo-categories" aria-labelledby="category-title">
+        <h2 id="category-title">Categorías populares</h2>
+        <div class="nexo-category-grid">
+            @foreach (var tile in popular)
+            {
+                var pressed = Model.Category == tile.Category ? "true" : "false";
+                <button class="nexo-category-tile" type="submit" form="nexo-search" name="category" value="@tile.Category" aria-pressed="@pressed">
+                    <img src="~/images/nexo-categorias/@tile.Image" asp-append-version="true" alt="" />
+                    <span>@tile.Category.GetDisplayName()</span>
+                </button>
+            }
+        </div>
+
+        <details class="nexo-category-disclosure" open="@showOtherCategories">
+            <summary>Todas las categorías</summary>
+            <div class="nexo-category-options">
+                <button type="submit" form="nexo-search" name="category" value="" aria-pressed="@(Model.Category is null ? "true" : "false")">
+                    Cualquier categoría
+                </button>
+                @foreach (var category in otherCategories)
+                {
+                    var pressed = Model.Category == category ? "true" : "false";
+                    <button type="submit" form="nexo-search" name="category" value="@category" aria-pressed="@pressed">
+                        @category.GetDisplayName()
+                    </button>
+                }
+            </div>
+        </details>
+    </section>
+</section>
+
+<section class="nexo-results" aria-labelledby="results-title">
+    <div class="nexo-results-heading">
+        <div>
+            <h2 id="results-title">@(hasFilters ? "Resultados de búsqueda" : "Profesionales disponibles")</h2>
+            @if (Model.Results.Count > 0)
+            {
+                <p>@(Model.Results.Count == 1 ? "1 profesional encontrado" : $"{Model.Results.Count} profesionales encontrados")</p>
+            }
+        </div>
+        <div class="nexo-results-actions">
+            @if (hasFilters)
+            {
+                <a asp-controller="Client" asp-action="Index" class="nexo-button nexo-button-outline">Limpiar búsqueda</a>
+            }
+            <a asp-controller="ServiceRequest" asp-action="Create" class="nexo-button nexo-button-outline">Solicitar servicio</a>
+        </div>
+    </div>
 
     @if (Model.Results.Count == 0)
     {
-        <div class="border rounded-3 p-4">
+        <div class="nexo-empty">
             @if (hasFilters)
             {
-                <h2 class="h5">No encontramos coincidencias</h2>
-                <p class="mb-0">Prueba con un término más general o selecciona otra categoría.</p>
+                <h3>No encontramos coincidencias</h3>
+                <p>Prueba con un término más general o elige otra categoría.</p>
             }
             else
             {
-                <h2 class="h5">Aún no hay profesionales disponibles</h2>
-                <p class="mb-0">Vuelve a consultar más adelante.</p>
+                <h3>Aún no hay profesionales disponibles</h3>
+                <p>Vuelve a consultar más adelante.</p>
             }
         </div>
     }
     else
     {
-        <h2 class="h5 mb-3">@(Model.Results.Count == 1 ? "1 profesional encontrado" : $"{Model.Results.Count} profesionales encontrados")</h2>
-
         @if (Model.Results.Any(profile => profile.HasApproximateLocation))
         {
-            <div id="client-distances" class="mb-3" data-url="@Url.Action("Distances", "Client")" hidden>
+            <div id="client-distances" class="nexo-distance" data-url="@Url.Action("Distances", "Client")" hidden>
                 @Html.AntiForgeryToken()
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="calculate-distances">Calcular distancias desde mi ubicación</button>
-                <p id="distance-status" class="small mt-2 mb-0" role="status"></p>
+                <button type="button" class="nexo-button nexo-button-outline" id="calculate-distances">Calcular distancias desde mi ubicación</button>
+                <p id="distance-status" role="status"></p>
             </div>
         }
 
-        <div class="row g-3">
+        <div class="nexo-profile-grid">
             @foreach (var profile in Model.Results)
             {
-                <div class="col-md-6">
-                    <article class="card rounded-3 h-100">
-                        <div class="card-body">
-                            <h3 class="h5 card-title mb-1">@profile.FullName</h3>
-                            <p class="text-body-secondary mb-2">@profile.Specialty · @profile.Location</p>
-                            <p>@profile.ShortDescription</p>
-                            <dl class="d-flex flex-wrap gap-4 mb-0">
-                                <div>
-                                    <dt class="small">Calificación</dt>
-                                    <dd class="mb-0">
-                                        @if (profile.AverageRating is decimal rating && rating is >= 1 and <= 5)
-                                        {
-                                            @rating.ToString("0.0", culture) <text>/ 5</text>
-                                        }
-                                        else
-                                        {
-                                            <text>Sin reseñas</text>
-                                        }
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt class="small">Distancia aproximada</dt>
-                                    <dd class="mb-0" data-distance-profile="@(profile.HasApproximateLocation ? profile.Id.ToString(CultureInfo.InvariantCulture) : null)">No disponible</dd>
-                                </div>
-                            </dl>
+                <article class="nexo-profile">
+                    <div>
+                        <h3>@profile.FullName</h3>
+                        <p class="nexo-specialty">@profile.Specialty</p>
+                        <p class="nexo-location">@profile.Location</p>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(profile.ShortDescription))
+                    {
+                        <p class="nexo-profile-description">@profile.ShortDescription</p>
+                    }
+                    <dl class="nexo-profile-meta">
+                        <div>
+                            <dt>Calificación</dt>
+                            <dd>@(profile.AverageRating is decimal rating && rating is >= 1 and <= 5 ? $"{rating.ToString("0.0", culture)} / 5" : "Sin reseñas")</dd>
                         </div>
-                    </article>
-                </div>
+                        <div>
+                            <dt>Distancia aproximada</dt>
+                            <dd data-distance-profile="@(profile.HasApproximateLocation ? profile.Id.ToString(CultureInfo.InvariantCulture) : null)">No disponible</dd>
+                        </div>
+                    </dl>
+                    <a asp-controller="ServiceRequest" asp-action="Create" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-primary nexo-profile-action" aria-label="Solicitar servicio a @profile.FullName">Solicitar servicio</a>
+                </article>
             }
         </div>
     }

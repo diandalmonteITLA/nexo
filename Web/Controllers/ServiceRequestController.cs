@@ -70,7 +70,7 @@ namespace Web.Controllers
                 return View(vm);
             }
 
-            TempData["SuccessMessage"] = "Solicitud de servicio agendada correctamente.";
+            TempData["SuccessMessage"] = "Enviamos tu solicitud. Puedes consultar su estado aquí.";
             return RedirectToAction(nameof(Index));
         }
     }

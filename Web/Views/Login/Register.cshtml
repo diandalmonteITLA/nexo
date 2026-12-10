@@ -2,86 +2,81 @@
 @using Core.Domain.Enums
 @model RegisterViewModel
 @{
-    ViewData["Title"] = "Register";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Crear cuenta";
 }
 
-<div>
-    <h2>Create an Account</h2>
+<section class="nexo-auth-panel nexo-register-panel" aria-labelledby="register-title">
+    <header class="nexo-auth-heading">
+        <h1 id="register-title">Crear cuenta</h1>
+        <p>Únete a Nexo para encontrar u ofrecer servicios.</p>
+    </header>
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All"></div>
-    }
+    <form asp-controller="Login" asp-action="Register" method="post" class="nexo-form" id="register-form">
+        <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
 
-    <form asp-controller="Login" asp-action="Register" method="post">
-        <div>
-            <label asp-for="Name">First Name</label><br />
-            <input asp-for="Name" autocomplete="given-name" required />
-            <span asp-validation-for="Name"></span>
+        <div class="nexo-register-fields">
+            <div class="nexo-field">
+                <label asp-for="Name">Nombre</label>
+                <input asp-for="Name" autocomplete="given-name" aria-describedby="register-name-error" required />
+                <span asp-validation-for="Name" id="register-name-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="LastName">Apellido</label>
+                <input asp-for="LastName" autocomplete="family-name" aria-describedby="register-lastname-error" required />
+                <span asp-validation-for="LastName" id="register-lastname-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="Email">Correo electrónico</label>
+                <input asp-for="Email" type="email" autocomplete="email" aria-describedby="register-email-error" required />
+                <span asp-validation-for="Email" id="register-email-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="Phone">Teléfono</label>
+                <input asp-for="Phone" type="tel" autocomplete="tel" aria-describedby="register-phone-error" required />
+                <span asp-validation-for="Phone" id="register-phone-error" class="nexo-field-error"></span>
+            </div>
         </div>
 
-        <br />
+        <fieldset class="nexo-role" aria-describedby="register-role-error">
+            <legend>Tipo de cuenta</legend>
+            <div class="nexo-role-options">
+                <label class="nexo-role-option">
+                    <input asp-for="Role" id="role-client" type="radio" value="@Roles.Client" required />
+                    <span><strong>Cliente</strong><small>Buscar profesionales</small></span>
+                </label>
+                <label class="nexo-role-option">
+                    <input asp-for="Role" id="role-professional" type="radio" value="@Roles.Professional" required />
+                    <span><strong>Profesional</strong><small>Ofrecer servicios</small></span>
+                </label>
+            </div>
+            <span asp-validation-for="Role" id="register-role-error" class="nexo-field-error"></span>
+        </fieldset>
 
-        <div>
-            <label asp-for="LastName">Last Name</label><br />
-            <input asp-for="LastName" autocomplete="family-name" required />
-            <span asp-validation-for="LastName"></span>
+        <div class="nexo-register-fields">
+            <div class="nexo-field">
+                <label asp-for="Password">Contraseña</label>
+                <input asp-for="Password" type="password" autocomplete="new-password" aria-describedby="register-password-hint register-password-error" required />
+                <small id="register-password-hint" class="nexo-field-hint">Al menos 8 caracteres, con una mayúscula, una minúscula, un número y un símbolo.</small>
+                <span asp-validation-for="Password" id="register-password-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="ConfirmPassword">Confirmar contraseña</label>
+                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" aria-describedby="register-confirm-error" required />
+                <span asp-validation-for="ConfirmPassword" id="register-confirm-error" class="nexo-field-error"></span>
+            </div>
         </div>
 
-        <br />
-
-        <div>
-            <label asp-for="Email">Email</label><br />
-            <input asp-for="Email" type="email" autocomplete="email" required />
-            <span asp-validation-for="Email"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="Phone">Phone</label><br />
-            <input asp-for="Phone" type="tel" autocomplete="tel" required />
-            <span asp-validation-for="Phone"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="Role">Account Type</label><br />
-            <select asp-for="Role" required>
-                <option value="">-- Select an account type --</option>
-                <option value="@Roles.Client">@Roles.Client</option>
-                <option value="@Roles.Professional">@Roles.Professional</option>
-            </select>
-            <span asp-validation-for="Role"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="Password">Password</label><br />
-            <input asp-for="Password" type="password" autocomplete="new-password" required />
-            <span asp-validation-for="Password"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="ConfirmPassword">Confirm Password</label><br />
-            <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" required />
-            <span asp-validation-for="ConfirmPassword"></span>
-        </div>
-
-        <br />
-
-        <button type="submit">Register</button>
+        <button class="nexo-button nexo-button-primary nexo-auth-submit" type="submit">Crear cuenta</button>
     </form>
 
-    <p>
-        Already have an account? <a asp-controller="Login" asp-action="Index">Log in here</a>
+    <p class="nexo-auth-switch">
+        ¿Ya tienes cuenta? <a asp-controller="Login" asp-action="Index">Iniciar sesión</a>
     </p>
-</div>
+</section>
 
 @section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/register.js" asp-append-version="true"></script>
 }

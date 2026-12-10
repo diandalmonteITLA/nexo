@@ -2,90 +2,97 @@
 @model Core.Application.ViewModels.Professional.ProfessionalProfileViewModel
 
 @{
-    ViewData["Title"] = "Profile";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Mi perfil profesional";
 }
 
-<h2>My Profile</h2>
+<section class="nexo-work-panel" aria-labelledby="profile-title">
+    <header class="nexo-page-heading">
+        <h1 id="profile-title">Mi perfil profesional</h1>
+        <p>Actualiza los datos que los clientes usan para encontrarte.</p>
+    </header>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <p><strong>@TempData["SuccessMessage"]</strong></p>
-}
+    @if (TempData["SuccessMessage"] is string message)
+    {
+        <p class="nexo-notice" role="status">@message</p>
+    }
 
-<div asp-validation-summary="ModelOnly"></div>
+    <form asp-controller="Professional" asp-action="Profile" method="post" class="nexo-form">
+        <input type="hidden" asp-for="UserId" />
+        <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
 
-<h3>Account Information</h3>
-<div>
-    <label asp-for="FullName"></label><br />
-    <input asp-for="FullName" readonly />
-</div>
-<br />
-<div>
-    <label asp-for="Email"></label><br />
-    <input asp-for="Email" readonly />
-</div>
-<br />
-<div>
-    <label asp-for="PhoneNumber"></label><br />
-    <input asp-for="PhoneNumber" readonly />
-</div>
+        <section class="nexo-page-section" aria-labelledby="professional-details-title">
+            <h2 id="professional-details-title">Datos profesionales</h2>
+            <div class="nexo-form">
+                <div class="nexo-field-row">
+                    <div class="nexo-field">
+                        <label asp-for="Specialty">Especialidad</label>
+                        <select asp-for="Specialty" asp-items="Html.GetEnumSelectList<Specialty>()" aria-describedby="profile-specialty-error"></select>
+                        <span asp-validation-for="Specialty" id="profile-specialty-error" class="nexo-field-error"></span>
+                    </div>
+                    <div class="nexo-field">
+                        <label asp-for="Location">Sector o municipio</label>
+                        <input asp-for="Location" maxlength="150" aria-describedby="profile-location-error" required />
+                        <span asp-validation-for="Location" id="profile-location-error" class="nexo-field-error"></span>
+                    </div>
+                </div>
 
-<hr />
+                <div class="nexo-field">
+                    <label asp-for="Description">Descripción de tus servicios</label>
+                    <textarea asp-for="Description" rows="4" maxlength="1024" aria-describedby="profile-description-count profile-description-error"></textarea>
+                    <small id="profile-description-count" class="nexo-field-hint">@(Model.Description?.Length ?? 0) de 1024 caracteres</small>
+                    <span asp-validation-for="Description" id="profile-description-error" class="nexo-field-error"></span>
+                </div>
 
-<h3>Professional Details</h3>
-<form asp-controller="Professional" asp-action="Profile" method="post">
-    <input type="hidden" asp-for="UserId" />
+                <div id="professional-location">
+                    <input asp-for="ApproximateLatitude" type="hidden" />
+                    <input asp-for="ApproximateLongitude" type="hidden" />
+                    <span asp-validation-for="ApproximateLatitude" class="nexo-field-error"></span>
+                    <span asp-validation-for="ApproximateLongitude" class="nexo-field-error"></span>
+                    <div id="profile-location-controls" class="nexo-location-settings" hidden>
+                        <strong>Ubicación aproximada</strong>
+                        <p>Úsala en tu zona de servicio para que los clientes puedan estimar la distancia.</p>
+                        <div class="nexo-page-actions">
+                            <button type="button" id="use-profile-location" class="nexo-button nexo-button-secondary">Usar mi ubicación</button>
+                            <button type="button" id="clear-profile-location" class="nexo-button nexo-button-secondary">Quitar ubicación</button>
+                        </div>
+                        <p id="profile-location-status" role="status"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <div>
-        <label asp-for="Specialty"></label><br />
-        <select asp-for="Specialty" asp-items="Html.GetEnumSelectList<Specialty>()"></select><br />
-        <span asp-validation-for="Specialty"></span>
-    </div>
-    <br />
+        <button type="submit" class="nexo-button nexo-button-primary nexo-auth-submit">Guardar perfil</button>
+    </form>
 
-    <div>
-        <label asp-for="Location"></label><br />
-        <input asp-for="Location" /><br />
-        <span asp-validation-for="Location"></span>
-    </div>
-    <br />
-
-    <div id="professional-location" lang="es">
-        <input asp-for="ApproximateLatitude" type="hidden" />
-        <input asp-for="ApproximateLongitude" type="hidden" />
-        <span asp-validation-for="ApproximateLatitude"></span>
-        <span asp-validation-for="ApproximateLongitude"></span>
-        <div id="profile-location-controls" hidden>
-            <p><strong>Ubicación aproximada para calcular distancias</strong></p>
-            <p>Actívala mientras estés en tu zona de servicio. La ubicación se guarda junto con el perfil.</p>
-            <button type="button" id="use-profile-location">Usar mi ubicación actual</button>
-            <button type="button" id="clear-profile-location">Quitar ubicación aproximada</button>
-            <p id="profile-location-status" role="status"></p>
-        </div>
-    </div>
-
-    <div>
-        <label asp-for="Description"></label> (<span id="descCount">0</span> / 1024)<br />
-        <textarea asp-for="Description" id="descriptionInput" rows="5" cols="50" maxlength="1024"></textarea><br />
-        <span asp-validation-for="Description"></span>
-    </div>
-    <br />
-
-    <button type="submit">Save Changes</button>
-</form>
+    <section class="nexo-page-section nexo-profile-account" aria-labelledby="profile-account-title">
+        <h2 id="profile-account-title">Datos de tu cuenta</h2>
+        <dl class="nexo-account-details">
+            <div>
+                <dt>Nombre</dt>
+                <dd>@Model.FullName</dd>
+            </div>
+            <div>
+                <dt>Correo electrónico</dt>
+                <dd>@Model.Email</dd>
+            </div>
+            <div>
+                <dt>Teléfono</dt>
+                <dd>@Model.PhoneNumber</dd>
+            </div>
+        </dl>
+    </section>
+</section>
 
 @section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/approximate-location.js" asp-append-version="true"></script>
     <script>
-        (function () {
-            const textarea = document.getElementById('descriptionInput');
-            const counter = document.getElementById('descCount');
-            if (textarea && counter) {
-                const updateCount = () => counter.textContent = textarea.value.length;
-                textarea.addEventListener('input', updateCount);
-                updateCount();
-            }
-        })();
+        const profileDescription = document.getElementById("Description");
+        const profileDescriptionCount = document.getElementById("profile-description-count");
+        profileDescription.addEventListener("input", () => {
+            profileDescriptionCount.textContent = `${profileDescription.value.length} de ${profileDescription.maxLength} caracteres`;
+        });
     </script>
 }

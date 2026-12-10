@@ -18,16 +18,16 @@ namespace Core.Application.ViewModels.Professional
 
         // Editable Profile fields
         [Display(Name = "Description")]
-        [MaxLength(1024, ErrorMessage = "Description cannot exceed 1024 characters.")]
+        [MaxLength(1024, ErrorMessage = "La descripción no puede superar los 1024 caracteres.")]
         public string? Description { get; set; }
 
         [Display(Name = "Specialty")]
-        [Required(ErrorMessage = "Please select a specialty.")]
+        [Required(ErrorMessage = "Selecciona una especialidad.")]
         public Specialty Specialty { get; set; }
 
         [Display(Name = "Location")]
-        [Required(ErrorMessage = "Location is required.")]
-        [MaxLength(150, ErrorMessage = "Location cannot exceed 150 characters.")]
+        [Required(ErrorMessage = "Ingresa tu sector o municipio.")]
+        [MaxLength(150, ErrorMessage = "El sector o municipio no puede superar los 150 caracteres.")]
         public string? Location { get; set; }
 
         [Range(-90, 90, ErrorMessage = "La latitud no es válida.")]

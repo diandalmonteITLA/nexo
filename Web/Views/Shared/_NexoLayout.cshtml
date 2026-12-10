@@ -1,0 +1,59 @@
+@using Core.Domain.Enums
+@{
+    var exploring = ViewData["NexoExplore"] is true;
+    var isClient = User.IsInRole(nameof(Roles.Client));
+    var isProfessional = User.IsInRole(nameof(Roles.Professional));
+    var signedIn = isClient || isProfessional;
+    var homeController = isProfessional ? "Professional" : isClient ? "Client" : "Login";
+    var listingServices = ViewData["NexoServiceList"] is true;
+    ViewContext.ActionDescriptor.RouteValues.TryGetValue("action", out var currentAction);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Nexo</title>
+    <link rel="stylesheet" href="~/css/nexo-mvp.css" asp-append-version="true" />
+</head>
+<body class="@(exploring ? "nexo-explore" : signedIn ? "nexo-workspace" : "nexo-auth")">
+    <a href="#contenido" class="nexo-skip">Ir al contenido</a>
+    <header class="nexo-header">
+        <div class="nexo-header-inner nexo-wrap">
+            <a class="nexo-brand" asp-controller="@homeController" asp-action="Index">Nexo</a>
+            @if (signedIn)
+            {
+                <form asp-controller="Login" asp-action="Logout" method="post">
+                    <button type="submit" class="nexo-button nexo-button-outline">Cerrar sesión</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    <main class="nexo-main nexo-wrap" id="contenido" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    @if (isProfessional)
+    {
+        <nav class="nexo-nav" aria-label="Navegación profesional">
+            <div class="nexo-wrap nexo-nav-inner nexo-nav-professional">
+                <a asp-controller="Professional" asp-action="Index" aria-current="@(currentAction == "Index" ? "page" : null)">Inicio</a>
+                <a asp-controller="Professional" asp-action="ServiceRequests" aria-current="@(currentAction == "ServiceRequests" ? "page" : null)">Solicitudes</a>
+                <a asp-controller="Professional" asp-action="Profile" aria-current="@(currentAction == "Profile" ? "page" : null)">Mi perfil</a>
+            </div>
+        </nav>
+    }
+    else if (isClient)
+    {
+        <nav class="nexo-nav" aria-label="Navegación principal">
+            <div class="nexo-wrap nexo-nav-inner">
+                <a asp-controller="Client" asp-action="Index" aria-current="@(exploring ? "page" : null)">Inicio</a>
+                <a asp-controller="ServiceRequest" asp-action="Index" aria-current="@(listingServices ? "page" : null)">Mis servicios</a>
+            </div>
+        </nav>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

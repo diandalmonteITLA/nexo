@@ -1,49 +1,45 @@
 ﻿@using Core.Application.ViewModels.Login
 @model LoginViewModel
 @{
-    ViewData["Title"] = "Login";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Iniciar sesión";
 }
 
-<div>
-    <h2>Login</h2>
+<section class="nexo-auth-panel" aria-labelledby="login-title">
+    <header class="nexo-auth-heading">
+        <h1 id="login-title">Iniciar sesión</h1>
+        <p>Accede a tu cuenta de Nexo.</p>
+    </header>
 
-    @if (TempData["SuccessMessage"] != null)
+    @if (TempData["SuccessMessage"] is string message)
     {
-        <div role="alert">
-            @TempData["SuccessMessage"]
-        </div>
+        <p class="nexo-notice" role="status">@message</p>
     }
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All"></div>
-    }
+    <form asp-controller="Login" asp-action="Index" method="post" class="nexo-form">
+        <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
 
-    <form asp-controller="Login" asp-action="Index" method="post">
-        <div>
-            <label asp-for="UserName">Email</label><br />
-            <input asp-for="UserName" type="email" autocomplete="email" required />
-            <span asp-validation-for="UserName"></span>
+        <div class="nexo-field">
+            <label asp-for="UserName">Correo electrónico</label>
+            <input asp-for="UserName" type="email" autocomplete="username" aria-describedby="login-email-error" required />
+            <span asp-validation-for="UserName" id="login-email-error" class="nexo-field-error"></span>
         </div>
 
-        <br />
-
-        <div>
-            <label asp-for="Password">Password</label><br />
-            <input asp-for="Password" type="password" autocomplete="current-password" required />
-            <span asp-validation-for="Password"></span>
+        <div class="nexo-field">
+            <label asp-for="Password">Contraseña</label>
+            <input asp-for="Password" type="password" autocomplete="current-password" aria-describedby="login-password-error" required />
+            <span asp-validation-for="Password" id="login-password-error" class="nexo-field-error"></span>
         </div>
 
-        <br />
-
-        <button type="submit">Log In</button>
+        <button class="nexo-button nexo-button-primary nexo-auth-submit" type="submit">Iniciar sesión</button>
     </form>
 
-    <p>
-        Don't have an account? <a asp-controller="Login" asp-action="Register">Register here</a>
+    <p class="nexo-auth-switch">
+        ¿Aún no tienes cuenta? <a asp-controller="Login" asp-action="Register">Crear cuenta</a>
     </p>
-</div>
+</section>
 
 @section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

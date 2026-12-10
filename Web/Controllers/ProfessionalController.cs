@@ -12,16 +12,32 @@ namespace Web.Controllers
     public class ProfessionalController : Controller
     {
         private readonly IProfessionalProfileService _profileService;
+        private readonly IServiceRequestService _serviceRequestService;
 
-        public ProfessionalController(IProfessionalProfileService profileService)
+        public ProfessionalController(
+            IProfessionalProfileService profileService,
+            IServiceRequestService serviceRequestService)
         {
             _profileService = profileService;
+            _serviceRequestService = serviceRequestService;
         }
 
         [HttpGet]
         public IActionResult Index()
         {
             return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ServiceRequests()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            return View(await _serviceRequestService.GetProfessionalRequestsAsync(userId));
         }
 
         [HttpGet]
@@ -36,7 +52,7 @@ namespace Web.Controllers
             var response = await _profileService.GetProfileByUserIdAsync(userId);
             if (response.HasError || response.Profile == null)
             {
-                TempData["ErrorMessage"] = response.Error ?? "Unable to load profile.";
+                TempData["ErrorMessage"] = "No pudimos cargar tu perfil. Intenta abrirlo de nuevo.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -92,11 +108,11 @@ namespace Web.Controllers
             var response = await _profileService.UpdateProfileAsync(updateDto);
             if (response.HasError)
             {
-                ModelState.AddModelError(string.Empty, response.Error ?? "Error updating profile.");
+                ModelState.AddModelError(string.Empty, response.Error ?? "No pudimos guardar tu perfil. Intenta de nuevo.");
                 return View(vm);
             }
 
-            TempData["SuccessMessage"] = "Your profile has been updated successfully.";
+            TempData["SuccessMessage"] = "Guardamos los cambios de tu perfil.";
             return RedirectToAction(nameof(Profile));
         }
     }

@@ -1,0 +1,42 @@
+@using Core.Domain.Enums
+@model List<Core.Application.DTOs.ServiceRequest.ServiceRequestDto>
+@{
+    var showSpecialty = ViewData["NexoServiceList"] is true;
+}
+
+<div class="nexo-service-list">
+    @foreach (var service in Model)
+    {
+        var specialty = Enum.TryParse<Specialty>(service.ProfessionalSpecialty, out var value)
+            ? value.GetDisplayName()
+            : service.ProfessionalSpecialty;
+        var title = showSpecialty ? specialty : $"Solicitud #{service.Id}";
+        var status = service.Status switch
+        {
+            ServiceRequestStatus.Pending => "Pendiente",
+            ServiceRequestStatus.Accepted => "Aceptada",
+            ServiceRequestStatus.Rejected => "Rechazada",
+            ServiceRequestStatus.Completed => "Completada",
+            ServiceRequestStatus.Cancelled => "Cancelada",
+            _ => "Estado sin determinar"
+        };
+
+        <article class="nexo-service" aria-labelledby="service-@service.Id">
+            <div class="nexo-service-heading">
+                <h2 id="service-@service.Id">@title</h2>
+                <p class="nexo-service-status">@status</p>
+            </div>
+            <p class="nexo-service-description">@service.Description</p>
+            <dl class="nexo-service-details">
+                <div>
+                    <dt>Fecha y hora</dt>
+                    <dd>@service.ScheduledDate.ToString("dd/MM/yyyy") · @service.ScheduledTime</dd>
+                </div>
+                <div>
+                    <dt>Dirección</dt>
+                    <dd>@service.Address</dd>
+                </div>
+            </dl>
+        </article>
+    }
+</div>

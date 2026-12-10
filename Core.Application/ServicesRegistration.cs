@@ -1,4 +1,4 @@
-﻿using Core.Application.Interfaces;
+using Core.Application.Interfaces;
 using Core.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +11,7 @@ namespace Core.Application
             services.AddScoped<IProfessionalProfileService, ProfessionalProfileService>();
             services.AddScoped<IServiceRequestService, ServiceRequestService>();
             services.AddScoped<IServiceReviewService, ServiceReviewService>();
+            services.AddScoped<IReputationService, ReputationService>();
             services.AddScoped<IQuoteRequestService, QuoteRequestService>();
         }
     }

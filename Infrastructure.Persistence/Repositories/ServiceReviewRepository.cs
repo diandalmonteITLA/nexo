@@ -27,9 +27,30 @@ namespace Infrastructure.Persistence.Repositories
         public Task<List<ServiceReview>> GetByRevieweeUserIdAsync(string userId)
         {
             return _context.ServiceReviews
+                .Include(review => review.Photos)
+                .Include(review => review.Reports)
                 .Where(review => review.RevieweeUserId == userId)
                 .ToListAsync();
         }
+
+        public Task<ServiceReview?> GetByIdAsync(int id)
+        {
+            return _context.ServiceReviews
+                .Include(review => review.Photos)
+                .Include(review => review.Reports)
+                .FirstOrDefaultAsync(review => review.Id == id);
+        }
+
+        public Task<List<ServiceReview>> GetForModerationAsync()
+        {
+            return _context.ServiceReviews
+                .Include(review => review.Photos)
+                .Include(review => review.Reports)
+                .Where(review => !review.IsDeleted)
+                .ToListAsync();
+        }
+
+        public Task SaveChangesAsync() => _context.SaveChangesAsync();
 
         public async Task<bool> AddAsync(ServiceReview review)
         {

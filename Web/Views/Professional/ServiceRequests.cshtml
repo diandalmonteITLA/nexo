@@ -47,7 +47,9 @@
                                 }
                                 else
                                 {
-                                    <span class="text-muted">Calificación disponible al completar</span>
+                                    <form asp-controller="Professional" asp-action="CompleteService" asp-route-id="@item.Id" method="post">
+                                        <button type="submit" class="btn btn-success btn-sm">Marcar completado</button>
+                                    </form>
                                 }
                             </td>
                         </tr>

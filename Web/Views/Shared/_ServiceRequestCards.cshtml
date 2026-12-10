@@ -1,7 +1,7 @@
 @using Core.Domain.Enums
 @model List<Core.Application.DTOs.ServiceRequest.ServiceRequestDto>
 @{
-    var showSpecialty = ViewData["NexoServiceList"] is true;
+    var isClientList = ViewData["NexoServiceList"] is true;
 }
 
 <div class="nexo-service-list">
@@ -10,7 +10,7 @@
         var specialty = Enum.TryParse<Specialty>(service.ProfessionalSpecialty, out var value)
             ? value.GetDisplayName()
             : service.ProfessionalSpecialty;
-        var title = showSpecialty ? specialty : $"Solicitud #{service.Id}";
+        var title = isClientList ? specialty : $"Solicitud #{service.Id}";
         var status = service.Status switch
         {
             ServiceRequestStatus.Pending => "Pendiente",
@@ -37,6 +37,14 @@
                     <dd>@service.Address</dd>
                 </div>
             </dl>
+            @if (isClientList)
+            {
+                <a asp-controller="ServiceRequest" asp-action="Details" asp-route-id="@service.Id" class="nexo-button nexo-button-secondary nexo-service-action">Ver detalles</a>
+            }
+            else if (service.Status == ServiceRequestStatus.Completed)
+            {
+                <a asp-controller="Review" asp-action="Create" asp-route-id="@service.Id" class="nexo-button nexo-button-secondary nexo-service-action">Calificar cliente</a>
+            }
         </article>
     }
 </div>

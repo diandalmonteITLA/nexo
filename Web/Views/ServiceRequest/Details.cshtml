@@ -1,0 +1,105 @@
+@model Core.Application.DTOs.Review.ServiceReviewPageDto
+@{
+    ViewData["Title"] = $"Solicitud #{Model.Request.Id}";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Detalle de la solicitud #@Model.Request.Id</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a mis solicitudes</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="status">@TempData["SuccessMessage"]</div>
+    }
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Profesional</dt>
+                <dd class="col-sm-9">@Model.Request.ProfessionalSpecialty (ID #@Model.Request.ProfessionalProfileId)</dd>
+                <dt class="col-sm-3">Descripción</dt>
+                <dd class="col-sm-9">@Model.Request.Description</dd>
+                <dt class="col-sm-3">Fecha y hora</dt>
+                <dd class="col-sm-9">@Model.Request.ScheduledDate.ToString("dd/MM/yyyy") - @Model.Request.ScheduledTime</dd>
+                <dt class="col-sm-3">Dirección</dt>
+                <dd class="col-sm-9">@Model.Request.Address</dd>
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">@Model.Request.Status</dd>
+            </dl>
+        </div>
+    </section>
+
+    @if (Model.ExistingReview is not null)
+    {
+        <section class="card shadow-sm mb-4">
+            <div class="card-header"><h3 class="h5 mb-0">Tu reseña</h3></div>
+            <div class="card-body">
+                <div class="review-rating" aria-label="@Model.ExistingReview.Rating de 5 estrellas">
+                    @for (var star = 1; star <= 5; star++)
+                    {
+                        <span class="@(star <= Model.ExistingReview.Rating ? "text-warning" : "text-secondary")">★</span>
+                    }
+                    <span class="ms-2">@Model.ExistingReview.Rating/5</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.ExistingReview.Comment))
+                {
+                    <p class="mt-2 mb-0">@Model.ExistingReview.Comment</p>
+                }
+                @if (Model.ExistingReview.PhotoUrls.Count > 0)
+                {
+                    <div class="review-photos mt-3">
+                        @foreach (var photoUrl in Model.ExistingReview.PhotoUrls)
+                        {
+                            <img src="@photoUrl" alt="Fotografía adjunta a tu reseña" class="review-photo" />
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    else if (Model.Request.Status == Core.Domain.Enums.ServiceRequestStatus.Completed && Model.CanReview)
+    {
+        <div class="alert alert-info d-flex justify-content-between align-items-center">
+            <span>Comparte tu experiencia con el profesional.</span>
+            <a asp-controller="Review" asp-action="Create" asp-route-id="@Model.Request.Id" class="btn btn-primary">Calificar servicio</a>
+        </div>
+    }
+    else if (Model.Request.Status != Core.Domain.Enums.ServiceRequestStatus.Completed)
+    {
+        <div class="alert alert-secondary">Podrás calificar el servicio cuando su estado sea completado.</div>
+    }
+
+    @if (Model.Reviews.Any(review => !review.IsMine))
+    {
+        <section class="card shadow-sm">
+            <div class="card-header"><h3 class="h5 mb-0">Reseña del profesional</h3></div>
+            <div class="card-body">
+                @foreach (var review in Model.Reviews.Where(review => !review.IsMine))
+                {
+                    <div class="review-rating" aria-label="@review.Rating de 5 estrellas">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            <span class="@(star <= review.Rating ? "text-warning" : "text-secondary")">★</span>
+                        }
+                        <span class="ms-2">@review.Rating/5</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(review.Comment))
+                    {
+                        <p class="mt-2 mb-0">@review.Comment</p>
+                    }
+                    @if (review.PhotoUrls.Count > 0)
+                    {
+                        <div class="review-photos mt-3">
+                            @foreach (var photoUrl in review.PhotoUrls)
+                            {
+                                <img src="@photoUrl" alt="Fotografía adjunta a la reseña" class="review-photo" />
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+    }
+</div>

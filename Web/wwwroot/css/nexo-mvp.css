@@ -587,6 +587,7 @@ a {
 
 .nexo-professional-options {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: .875rem;
 }
 
@@ -687,6 +688,10 @@ a {
     white-space: pre-line;
 }
 
+.nexo-service-action {
+    justify-self: start;
+}
+
 .nexo-service-status {
     padding: .2rem .55rem;
     border-radius: 1rem;
@@ -698,8 +703,7 @@ a {
 
 @media (min-width: 34rem) {
     .nexo-register-fields, .nexo-role-options, .nexo-profile-grid,
-    .nexo-field-row, .nexo-account-details, .nexo-service-details,
-    .nexo-professional-options {
+    .nexo-field-row, .nexo-account-details, .nexo-service-details {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

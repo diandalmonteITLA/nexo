@@ -1,4 +1,4 @@
-﻿using Core.Application.Interfaces;
+using Core.Application.Interfaces;
 using Infrastructure.Identity.Context;
 using Infrastructure.Identity.Entities;
 using Infrastructure.Identity.Seeds;
@@ -69,6 +69,7 @@ namespace Infrastructure.Identity
                 var roleManager = servicesProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
                 await DefaultRoles.SeedAsync(roleManager);
+                await DefaultAdmin.SeedAsync(userManager);
                 await DefaultClient.SeedAsync(userManager);
                 await DefaultProfessional.SeedAsync(userManager);
             }

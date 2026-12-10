@@ -23,6 +23,11 @@ namespace Core.Domain.Entities
         [MaxLength(500)]
         public string? Comment { get; set; }
 
+        public bool IsHidden { get; set; }
+        public bool IsDeleted { get; set; }
+        public bool SupportAlertPending { get; set; }
+
+        public ICollection<ReviewReport> Reports { get; set; } = new List<ReviewReport>();
         public ICollection<ServiceReviewPhoto> Photos { get; set; } = new List<ServiceReviewPhoto>();
     }
 }

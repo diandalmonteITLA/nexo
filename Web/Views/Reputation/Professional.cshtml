@@ -1,0 +1,34 @@
+@model Core.Application.DTOs.Review.ProfessionalReputationDto
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<h2 class="mb-1">@Model.FullName</h2>
+<p class="text-body-secondary">@Model.Specialty · @(Model.AverageRating is decimal avg ? $"★ {avg:0.0} / 5 ({Model.Reviews.Count})" : "Sin reseñas")</p>
+<partial name="_StatusMessage" />
+
+@foreach (var review in Model.Reviews)
+{
+    <article class="card mb-3">
+        <div class="card-body">
+            <strong>@review.AuthorName</strong> · @review.CreatedAt.ToString("dd/MM/yyyy")
+            <div class="text-warning" aria-label="@review.Rating de 5 estrellas">@(new string('★', review.Rating))</div>
+            <p class="mb-0">@review.Comment</p>
+            <div class="review-photos mt-2">
+                @foreach (var url in review.PhotoUrls)
+                {
+                    <img src="@url" alt="Fotografía del trabajo" class="review-photo" />
+                }
+            </div>
+            @if (!review.IsMine)
+            {
+                <form asp-controller="Reputation" asp-action="Report" method="post" class="d-flex gap-2 mt-2">
+    <input type="hidden" name="reviewId" value="@review.Id" />
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path)" />
+    <input name="reason" class="form-control form-control-sm" maxlength="300" required placeholder="¿Por qué es ofensiva o falsa?" aria-label="Motivo del reporte" />
+    <button type="submit" class="btn btn-outline-danger btn-sm">Reportar</button>
+</form>
+            }
+        </div>
+    </article>
+}

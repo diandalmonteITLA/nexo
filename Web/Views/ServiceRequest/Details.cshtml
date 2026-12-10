@@ -98,6 +98,12 @@
                             }
                         </div>
                     }
+                    <form asp-controller="Reputation" asp-action="Report" method="post" class="d-flex gap-2 mt-2">
+    <input type="hidden" name="reviewId" value="@review.Id" />
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path)" />
+    <input name="reason" class="form-control form-control-sm" maxlength="300" required placeholder="¿Por qué es ofensiva o falsa?" aria-label="Motivo del reporte" />
+    <button type="submit" class="btn btn-outline-danger btn-sm">Reportar</button>
+</form>
                 }
             </div>
         </section>

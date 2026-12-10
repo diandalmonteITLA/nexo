@@ -56,6 +56,22 @@ namespace Core.Application.Services
             return (false, null);
         }
 
+        public async Task<bool> CompleteAsync(int requestId, string professionalUserId)
+        {
+            var profile = await _profileRepository.GetByUserIdAsync(professionalUserId);
+            var request = await _requestRepository.GetByIdAsync(requestId);
+            if (profile == null || request == null || request.ProfessionalProfileId != profile.Id
+                || request.Status is not (ServiceRequestStatus.Pending or ServiceRequestStatus.Accepted))
+            {
+                return false;
+            }
+
+            request.Status = ServiceRequestStatus.Completed;
+            request.UpdatedAt = DateTime.UtcNow;
+            await _requestRepository.UpdateAsync(request);
+            return true;
+        }
+
         public async Task<List<ServiceRequestDto>> GetClientRequestsAsync(string clientId)
         {
             var requests = await _requestRepository.GetByClientIdAsync(clientId);

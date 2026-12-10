@@ -96,6 +96,15 @@
                                     <dd class="mb-0" data-distance-profile="@(profile.HasApproximateLocation ? profile.Id.ToString(CultureInfo.InvariantCulture) : null)">No disponible</dd>
                                 </div>
                             </dl>
+                            <div class="mt-auto pt-3">
+                                <a asp-controller="Client"
+                                   asp-action="CreateQuoteRequest"
+                                   asp-route-professionalId="@profile.Id"
+                                   class="btn btn-sm btn-primary">
+                                    Solicitar cotización
+                                </a>
+                                <a asp-controller="Reputation" asp-action="Professional" asp-route-id="@profile.Id" class="btn btn-sm btn-outline-secondary">Ver reseñas</a>
+                            </div>
                         </div>
                     </article>
                 </div>

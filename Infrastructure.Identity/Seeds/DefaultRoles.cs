@@ -1,4 +1,4 @@
-﻿using Core.Domain.Enums;
+using Core.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace Infrastructure.Identity.Seeds
@@ -9,6 +9,7 @@ namespace Infrastructure.Identity.Seeds
         {
             await roleManager.CreateAsync(new IdentityRole(Roles.Client.ToString()));
             await roleManager.CreateAsync(new IdentityRole(Roles.Professional.ToString()));
+            await roleManager.CreateAsync(new IdentityRole(Roles.Admin.ToString()));
 
         }
     }

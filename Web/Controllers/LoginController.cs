@@ -1,4 +1,4 @@
-﻿using Core.Application.DTOs.User;
+using Core.Application.DTOs.User;
 using Core.Application.Interfaces;
 using Core.Application.ViewModels.Login;
 using Core.Domain.Enums;
@@ -169,6 +169,11 @@ namespace Web.Controllers
             if (roles == null)
             {
                 return null;
+            }
+
+            if (roles.Contains(Roles.Admin.ToString()))
+            {
+                return RedirectToAction("Reviews", "Admin");
             }
 
             if (roles.Contains(Roles.Professional.ToString()))

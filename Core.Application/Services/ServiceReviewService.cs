@@ -13,11 +13,15 @@ namespace Core.Application.Services
         private readonly IProfessionalProfileRepository _profileRepository;
         private readonly IServiceReviewRepository _reviewRepository;
 
+        private readonly INotificationRepository _notificationRepository;
+
         public ServiceReviewService(
             IServiceRequestRepository requestRepository,
             IProfessionalProfileRepository profileRepository,
-            IServiceReviewRepository reviewRepository)
+            IServiceReviewRepository reviewRepository,
+            INotificationRepository notificationRepository)
         {
+            _notificationRepository = notificationRepository;
             _requestRepository = requestRepository;
             _profileRepository = profileRepository;
             _reviewRepository = reviewRepository;
@@ -70,7 +74,9 @@ namespace Core.Application.Services
                     ? $"Profesional {professional.Specialty}"
                     : "Cliente",
                 ExistingReview = existingReview == null ? null : ToDto(existingReview, userId),
-                Reviews = reviews.Select(review => ToDto(review, userId)).ToList()
+                Reviews = reviews
+                    .Where(review => review.ReviewerUserId == userId || (!review.IsHidden && !review.IsDeleted))
+                    .Select(review => ToDto(review, userId)).ToList()
             };
         }
 
@@ -129,6 +135,13 @@ namespace Core.Application.Services
                 return (true, "No puedes calificarte a ti mismo.");
             }
 
+            // La base en memoria no aplica índices únicos, por eso se valida aquí
+            var previous = await _reviewRepository.GetByServiceRequestIdAsync(request.Id);
+            if (previous.Any(item => item.ReviewerUserId == reviewerUserId))
+            {
+                return (true, "Ya enviaste una calificación para este servicio.");
+            }
+
             var review = new ServiceReview
             {
                 ServiceRequestId = request.Id,
@@ -136,6 +149,7 @@ namespace Core.Application.Services
                 RevieweeUserId = revieweeUserId,
                 Rating = rating,
                 Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
+                SupportAlertPending = rating <= 2,
                 Photos = photoUrls.Select(url => new ServiceReviewPhoto { Url = url }).ToList()
             };
 
@@ -147,11 +161,15 @@ namespace Core.Application.Services
             if (isClient)
             {
                 var professionalReviews = await _reviewRepository.GetByRevieweeUserIdAsync(professional.UserId);
-                professional.AverageRating = Math.Round(
-                    (decimal)professionalReviews.Average(item => item.Rating),
-                    2);
+                professional.AverageRating = ReputationService.CalculateAverage(professionalReviews);
                 professional.UpdatedAt = DateTime.UtcNow;
                 await _profileRepository.UpdateAsync(professional);
+
+                await _notificationRepository.AddAsync(new Notification
+                {
+                    UserId = professional.UserId,
+                    Message = $"Recibiste una reseña de {rating} estrella(s) por el servicio #{request.Id}."
+                });
             }
 
             return (false, null);
@@ -163,7 +181,7 @@ namespace Core.Application.Services
             {
                 Id = review.Id,
                 Rating = review.Rating,
-                Comment = review.Comment,
+                Comment = review.IsDeleted ? "Reseña eliminada por moderación." : review.Comment,
                 CreatedAt = review.CreatedAt,
                 IsMine = review.ReviewerUserId == userId,
                 PhotoUrls = review.Photos.Select(photo => photo.Url).ToList()

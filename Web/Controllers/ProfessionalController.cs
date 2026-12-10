@@ -25,6 +25,36 @@ namespace Web.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> ServiceRequests()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            return View(await _serviceRequestService.GetProfessionalRequestsAsync(userId));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteService(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            if (await _serviceRequestService.CompleteAsync(id, userId))
+            {
+                TempData["SuccessMessage"] = "Servicio marcado como completado.";
+            }
+
+            return RedirectToAction(nameof(ServiceRequests));
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Profile()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

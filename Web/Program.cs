@@ -1,10 +1,6 @@
-using System.Text.Encodings.Web;
-using System.Text.Unicode;
 using Core.Application;
 using Infrastructure.Identity;
 using Infrastructure.Persistence;
-using Microsoft.Extensions.WebEncoders;
-using Web.Services;
 namespace Web
 {
     public class Program
@@ -14,19 +10,13 @@ namespace Web
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddControllersWithViews();
-            builder.Services.Configure<WebEncoderOptions>(options =>
-            {
-                options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All);
-            });
 
             builder.Services.AddApplicationLayer();
             builder.Services.AddIdentityLayerIoc(builder.Configuration);
             builder.Services.AddPersistenceLayerIoc(builder.Configuration);
-            builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
             var app = builder.Build();
 
             await app.Services.RunIdentitySeedAsync();
-            await app.Services.RunDataSeedAsync();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -38,7 +28,6 @@ namespace Web
 
             app.UseHttpsRedirection();
 
-            app.UseStaticFiles();
             app.UseRouting();
 
             app.UseAuthentication();

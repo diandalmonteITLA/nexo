@@ -1,0 +1,58 @@
+@model Core.Application.ViewModels.ServiceRequest.EditManagedServiceRequestViewModel
+@{
+    ViewData["Title"] = $"Editar solicitud #{Model.Id}";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Editar solicitud #@Model.Id</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="ProfessionalRequest" asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ScheduledDate" class="form-label fw-bold"></label>
+                                <input asp-for="ScheduledDate" type="date" class="form-control" />
+                                <span asp-validation-for="ScheduledDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ScheduledTime" class="form-label fw-bold"></label>
+                                <input asp-for="ScheduledTime" type="time" class="form-control" />
+                                <span asp-validation-for="ScheduledTime" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Observations" class="form-label fw-bold"></label>
+                            <textarea asp-for="Observations" rows="4" class="form-control"
+                                      placeholder="Notas internas sobre el servicio..."></textarea>
+                            <span asp-validation-for="Observations" class="text-danger"></span>
+                        </div>
+
+                        <p class="text-muted small">
+                            Si cambias la fecha o la hora, el cliente recibirá una notificación.
+                        </p>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="ProfessionalRequest" asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

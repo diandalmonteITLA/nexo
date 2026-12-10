@@ -1,0 +1,169 @@
+@model Web.ViewModels.Review.SubmitServiceReviewViewModel
+@{
+    ViewData["Title"] = "Calificar servicio";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0">@(Model.Page.ExistingReview == null ? "Calificar servicio" : "Calificación enviada")</h2>
+                </div>
+                <div class="card-body">
+                    <p>
+                        Servicio #@Model.Page.Request.Id · @Model.Page.CounterpartyLabel
+                        · @Model.Page.Request.ScheduledDate.ToString("dd/MM/yyyy")
+                    </p>
+
+                    @if (Model.Page.ExistingReview is not null)
+                    {
+                        <div class="alert alert-success">Ya enviaste una calificación para este servicio.</div>
+                        <div class="review-rating" aria-label="@Model.Page.ExistingReview.Rating de 5 estrellas">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <span class="@(star <= Model.Page.ExistingReview.Rating ? "text-warning" : "text-secondary")">★</span>
+                            }
+                            <span class="ms-2">@Model.Page.ExistingReview.Rating/5</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Page.ExistingReview.Comment))
+                        {
+                            <p class="mt-2">@Model.Page.ExistingReview.Comment</p>
+                        }
+                        @if (Model.Page.ExistingReview.PhotoUrls.Count > 0)
+                        {
+                            <div class="review-photos">
+                                @foreach (var photoUrl in Model.Page.ExistingReview.PhotoUrls)
+                                {
+                                    <img src="@photoUrl" alt="Fotografía adjunta a la reseña" class="review-photo" />
+                                }
+                            </div>
+                        }
+                    }
+                    else if (!Model.Page.CanReview)
+                    {
+                        <div class="alert alert-warning">Solo puedes calificar una solicitud completada y una vez por participante.</div>
+                    }
+                    else
+                    {
+                        <form asp-action="Create" method="post" enctype="multipart/form-data" id="review-form">
+                            @Html.AntiForgeryToken()
+                            <input asp-for="ServiceRequestId" type="hidden" />
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <fieldset class="mb-3">
+                                <legend class="form-label fw-bold">Calificación <span class="text-danger">*</span></legend>
+                                <div class="rating-stars" role="radiogroup" aria-label="Selecciona de 1 a 5 estrellas">
+                                    @for (var star = 5; star >= 1; star--)
+                                    {
+                                        <input class="rating-option visually-hidden" type="radio" name="Rating" id="rating-@star" value="@star" required checked="@(Model.Rating == star)" />
+                                        <label class="rating-label" for="rating-@star" title="@star de 5 estrellas" aria-label="@star de 5 estrellas">★</label>
+                                    }
+                                </div>
+                                <span asp-validation-for="Rating" class="text-danger d-block"></span>
+                            </fieldset>
+
+                            <div class="mb-3">
+                                <label asp-for="Comment" class="form-label fw-bold">Comentario (opcional)</label>
+                                <textarea asp-for="Comment" class="form-control" rows="4" maxlength="500" placeholder="Cuéntanos cómo fue tu experiencia..."></textarea>
+                                <div class="d-flex justify-content-between">
+                                    <span asp-validation-for="Comment" class="text-danger"></span>
+                                    <small class="text-muted"><span id="comment-count">0</span>/500</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="Photos" class="form-label fw-bold">Fotografías (opcional)</label>
+                                <input asp-for="Photos" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" multiple />
+                                <div class="form-text">Hasta 5 fotografías JPG, PNG o WebP; máximo 5 MB cada una.</div>
+                                <span asp-validation-for="Photos" class="text-danger"></span>
+                                <div id="photo-previews" class="review-photos mt-3" aria-live="polite"></div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                @if (User.IsInRole(nameof(Core.Domain.Enums.Roles.Client)))
+                                {
+                                    <a asp-controller="ServiceRequest" asp-action="Details" asp-route-id="@Model.ServiceRequestId" class="btn btn-secondary">Cancelar</a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Professional" asp-action="ServiceRequests" class="btn btn-secondary">Cancelar</a>
+                                }
+                                <button type="submit" class="btn btn-primary" id="review-submit">
+                                    <span class="submit-label">Enviar reseña</span>
+                                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const form = document.getElementById("review-form");
+            if (!form) return;
+
+            const comment = document.getElementById("Comment");
+            const counter = document.getElementById("comment-count");
+            const photoInput = document.getElementById("Photos");
+            const previews = document.getElementById("photo-previews");
+            const submit = document.getElementById("review-submit");
+            const starInputs = [...form.querySelectorAll(".rating-option")];
+            const updateCount = () => counter.textContent = comment.value.length;
+            const updateStars = () => {
+                const selected = Number(starInputs.find(input => input.checked)?.value ?? 0);
+                form.querySelectorAll(".rating-label").forEach(label => {
+                    const rating = Number(label.htmlFor.replace("rating-", ""));
+                    label.classList.toggle("selected", rating <= selected);
+                });
+            };
+            const renderPreviews = () => {
+                previews.replaceChildren();
+                [...photoInput.files].forEach((file, index) => {
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "review-preview";
+                    const image = document.createElement("img");
+                    image.className = "review-photo";
+                    image.alt = file.name;
+                    image.src = URL.createObjectURL(file);
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "btn btn-sm btn-danger";
+                    remove.textContent = "Eliminar";
+                    remove.setAttribute("aria-label", `Eliminar ${file.name}`);
+                    remove.addEventListener("click", () => {
+                        const transfer = new DataTransfer();
+                        [...photoInput.files].forEach((selected, selectedIndex) => {
+                            if (selectedIndex !== index) transfer.items.add(selected);
+                        });
+                        photoInput.files = transfer.files;
+                        renderPreviews();
+                    });
+                    wrapper.append(image, remove);
+                    previews.append(wrapper);
+                });
+            };
+
+            comment.addEventListener("input", updateCount);
+            photoInput.addEventListener("change", renderPreviews);
+            starInputs.forEach(input => input.addEventListener("change", updateStars));
+            form.addEventListener("submit", event => {
+                if (!form.reportValidity()) {
+                    event.preventDefault();
+                    return;
+                }
+                submit.disabled = true;
+                submit.querySelector(".submit-label").textContent = "Enviando...";
+                submit.querySelector(".spinner-border").classList.remove("d-none");
+            });
+            updateCount();
+            updateStars();
+        })();
+    </script>
+}

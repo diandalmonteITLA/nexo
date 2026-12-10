@@ -9,7 +9,21 @@ namespace Web
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                var messages = options.ModelBindingMessageProvider;
+                messages.SetMissingBindRequiredValueAccessor(_ => "Completa este campo.");
+                messages.SetMissingKeyOrValueAccessor(() => "Falta un dato obligatorio.");
+                messages.SetMissingRequestBodyRequiredValueAccessor(() => "Completa el formulario y vuelve a enviarlo.");
+                messages.SetValueMustNotBeNullAccessor(_ => "Completa este campo.");
+                messages.SetAttemptedValueIsInvalidAccessor((_, _) => "Revisa el formato de este dato.");
+                messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "Revisa el formato del dato ingresado.");
+                messages.SetUnknownValueIsInvalidAccessor(_ => "Revisa el formato de este dato.");
+                messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Revisa el formato del dato ingresado.");
+                messages.SetValueIsInvalidAccessor(_ => "Revisa el formato del dato ingresado.");
+                messages.SetValueMustBeANumberAccessor(_ => "Ingresa un número válido.");
+                messages.SetNonPropertyValueMustBeANumberAccessor(() => "Ingresa un número válido.");
+            });
 
             builder.Services.AddApplicationLayer();
             builder.Services.AddIdentityLayerIoc(builder.Configuration);

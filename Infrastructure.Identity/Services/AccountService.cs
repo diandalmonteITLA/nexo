@@ -2,12 +2,18 @@
 using Core.Application.Interfaces;
 using Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Identity.Services
 {
     public class AccountService : IAccountService
     {
+        // The in-memory store does not enforce Identity's unique index.
+        private static readonly SemaphoreSlim[] RegistrationGates = Enumerable.Range(0, 32)
+            .Select(_ => new SemaphoreSlim(1, 1))
+            .ToArray();
+
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
 
@@ -29,11 +35,11 @@ namespace Infrastructure.Identity.Services
                 Errors = []
             };
 
-            var user = await _userManager.FindByNameAsync(loginDto.UserName);
+            var user = await _userManager.FindByNameAsync(loginDto.UserName.Trim());
             if (user == null)
             {
                 response.HasError = true;
-                response.Errors.Add("Email o contraseña incorrecta");
+                response.Errors.Add("El correo o la contraseña son incorrectos.");
                 return response;
             }
 
@@ -44,11 +50,11 @@ namespace Infrastructure.Identity.Services
                 response.HasError = true;
                 if (result.IsLockedOut)
                 {
-                    response.Errors.Add("Su cuenta ha sido bloqueada debido a multiples intentos de acceso fallidos. Intente nuevamente en 10 minutos.");
+                    response.Errors.Add("Tu cuenta está bloqueada temporalmente por varios intentos fallidos. Intenta de nuevo en 10 minutos.");
                 }
                 else
                 {
-                    response.Errors.Add("Email o contraseña incorrecta");
+                    response.Errors.Add("El correo o la contraseña son incorrectos.");
                 }
                 return response;
             }
@@ -73,6 +79,24 @@ namespace Infrastructure.Identity.Services
 
         public async Task<RegisterResponseDto> RegisterUser(RegisterUserDto registerUser)
         {
+            var email = registerUser.Email.Trim();
+            var normalizedEmail = _userManager.NormalizeName(email) ?? email;
+            var hash = StringComparer.Ordinal.GetHashCode(normalizedEmail) & int.MaxValue;
+            var gate = RegistrationGates[hash % RegistrationGates.Length];
+
+            await gate.WaitAsync();
+            try
+            {
+                return await CreateAccountAsync(registerUser, email);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        private async Task<RegisterResponseDto> CreateAccountAsync(RegisterUserDto registerUser, string email)
+        {
             RegisterResponseDto response = new()
             {
                 Email = "",
@@ -83,54 +107,55 @@ namespace Infrastructure.Identity.Services
                 Errors = []
             };
 
-            var userWithSameEmail = await _userManager.FindByNameAsync(registerUser.Email);
-            if (userWithSameEmail != null)
-            {
-                response.HasError = true;
-                response.Errors.Add("Este email ya esta registrado");
-                return response;
-            }
-
             AppUser user = new()
             {
                 Name = registerUser.Name,
                 LastName = registerUser.LastName,
-                Email = registerUser.Email,
-                UserName = registerUser.Email,
+                Email = email,
+                UserName = email,
                 PhoneNumber = registerUser.Phone,
                 EmailConfirmed = true
             };
 
-            var result = await _userManager.CreateAsync(user, registerUser.Password);
-
-            if (result.Succeeded)
+            IdentityResult result;
+            try
             {
-                var roleResult = await _userManager.AddToRoleAsync(user, registerUser.Role);
-                if (!roleResult.Succeeded)
-                {
-                    await _userManager.DeleteAsync(user);
-                    response.HasError = true;
-                    response.Errors.AddRange(roleResult.Errors.Select(s => s.Description));
-                    return response;
-                }
-
-                await _signInManager.SignInAsync(user, isPersistent: false);
-
-                var rolesList = await _userManager.GetRolesAsync(user);
-
-                response.Id = user.Id;
-                response.Email = user.Email ?? "";
-                response.UserName = user.UserName ?? "";
-                response.Name = user.Name;
-                response.LastName = user.LastName;
-                response.IsVerified = true;
-                response.Roles = rolesList.ToList();
-
+                result = await _userManager.CreateAsync(user, registerUser.Password);
+            }
+            catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                // SQL Server rejects a second insert if both requests passed Identity's uniqueness check.
+                response.HasError = true;
+                response.Errors.Add(SpanishIdentityErrorDescriber.EmailAlreadyRegistered);
                 return response;
             }
 
-            response.HasError = true;
-            response.Errors.AddRange(result.Errors.Select(s => s.Description));
+            if (!result.Succeeded)
+            {
+                response.HasError = true;
+                response.Errors.AddRange(result.Errors.Select(error => error.Description).Distinct());
+                return response;
+            }
+
+            var roleResult = await _userManager.AddToRoleAsync(user, registerUser.Role);
+            if (!roleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+                response.HasError = true;
+                response.Errors.Add("No pudimos asignar el tipo de cuenta. Intenta registrarte de nuevo.");
+                return response;
+            }
+
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
+            var rolesList = await _userManager.GetRolesAsync(user);
+            response.Id = user.Id;
+            response.Email = user.Email ?? "";
+            response.UserName = user.UserName ?? "";
+            response.Name = user.Name;
+            response.LastName = user.LastName;
+            response.IsVerified = true;
+            response.Roles = rolesList.ToList();
             return response;
         }
 

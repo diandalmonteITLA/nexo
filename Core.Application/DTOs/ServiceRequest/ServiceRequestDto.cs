@@ -13,6 +13,7 @@ namespace Core.Application.DTOs.ServiceRequest
         public string ScheduledTime { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public ServiceRequestStatus Status { get; set; }
+        public string? StatusReason { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

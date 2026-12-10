@@ -7,7 +7,6 @@ namespace Core.Application.Interfaces
     {
         Task<(bool HasError, string? Error)> CreateAsync(CreateServiceRequestViewModel vm, string clientId);
         Task<List<ServiceRequestDto>> GetClientRequestsAsync(string clientId);
-        Task<List<ServiceRequestDto>> GetProfessionalRequestsAsync(string professionalUserId);
         Task<List<ProfessionalOptionDto>> GetActiveProfessionalsAsync();
     }
 }

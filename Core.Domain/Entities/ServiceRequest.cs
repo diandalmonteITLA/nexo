@@ -29,5 +29,16 @@ namespace Core.Domain.Entities
         public string Address { get; set; } = string.Empty;
 
         public ServiceRequestStatus Status { get; set; } = ServiceRequestStatus.Pending;
+
+        /// <summary>Motivo del rechazo o la cancelación (obligatorio en esos estados).</summary>
+        [MaxLength(500)]
+        public string? StatusReason { get; set; }
+
+        /// <summary>Observaciones del profesional sobre la solicitud.</summary>
+        [MaxLength(1000)]
+        public string? Observations { get; set; }
+
+        /// <summary>Historial de cambios (trazabilidad).</summary>
+        public ICollection<ServiceRequestHistory> History { get; set; } = new List<ServiceRequestHistory>();
     }
 }

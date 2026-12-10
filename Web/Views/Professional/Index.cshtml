@@ -1,9 +1,65 @@
-﻿@{
-    ViewData["Title"] = "Inicio profesional";
+@{
+    ViewData["Title"] = "Panel del profesional";
 }
 
 <div class="container mt-4">
-    <h2>Panel profesional</h2>
-    <p>Consulta las solicitudes de tus clientes y califica los servicios completados.</p>
-    <a asp-action="ServiceRequests" class="btn btn-primary">Ver solicitudes recibidas</a>
+    <h2 class="mb-3">Panel del profesional</h2>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Mi perfil</h5>
+                    <p class="card-text flex-grow-1">
+                        Actualiza tu categoría, ubicación y descripción para que los clientes te encuentren.
+                    </p>
+                    <a asp-controller="Professional" asp-action="Profile" class="btn btn-outline-primary">
+                        Editar perfil
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Solicitudes de cotización</h5>
+                    <p class="card-text flex-grow-1">
+                        Revisa los problemas reportados por los clientes y responde con tu monto y tiempo estimado.
+                    </p>
+                    <a asp-controller="Professional" asp-action="QuoteRequests" class="btn btn-primary">
+                        Ver solicitudes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Solicitudes de servicio</h5>
+                    <p class="card-text flex-grow-1">
+                        Consulta las solicitudes de tus clientes y califica los servicios completados.
+                    </p>
+                    <a asp-controller="Professional" asp-action="ServiceRequests" class="btn btn-outline-primary">
+                        Ver solicitudes recibidas
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Mis trabajos</h5>
+                    <p class="card-text flex-grow-1">
+                        Administra las fotografías de los trabajos que has realizado.
+                    </p>
+                    <a asp-controller="Professional" asp-action="Works" class="btn btn-outline-primary">
+                        Ver mis trabajos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

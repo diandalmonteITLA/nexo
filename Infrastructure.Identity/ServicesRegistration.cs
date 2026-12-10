@@ -71,7 +71,7 @@ namespace Infrastructure.Identity
 
                 await DefaultRoles.SeedAsync(roleManager);
                 await DefaultClient.SeedAsync(userManager);
-                // await DefaultProfessional.SeedAsync(userManager);
+                await DefaultProfessional.SeedAsync(userManager);
             }
         }
 

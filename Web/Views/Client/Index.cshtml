@@ -25,6 +25,15 @@
 <section class="nexo-discover" aria-labelledby="explore-title">
     <h1 id="explore-title">Explorar profesionales</h1>
 
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <p class="nexo-notice" role="status">@successMessage</p>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <p class="nexo-form-error" role="alert">@errorMessage</p>
+    }
+
     <form asp-controller="Client" asp-action="Index" method="get" role="search" id="nexo-search" class="nexo-search">
         <label asp-for="Query">¿Qué servicio necesitas?</label>
         <div class="nexo-search-controls">
@@ -79,6 +88,8 @@
                 <a asp-controller="Client" asp-action="Index" class="nexo-button nexo-button-outline">Limpiar búsqueda</a>
             }
             <a asp-controller="ServiceRequest" asp-action="Create" class="nexo-button nexo-button-outline">Solicitar servicio</a>
+            <a asp-controller="Client" asp-action="CreateQuoteRequest" class="nexo-button nexo-button-outline">Solicitar cotización</a>
+            <a asp-controller="Client" asp-action="MyQuoteRequests" class="nexo-button nexo-button-outline">Mis cotizaciones</a>
         </div>
     </div>
 
@@ -132,6 +143,7 @@
                         </div>
                     </dl>
                     <a asp-controller="ServiceRequest" asp-action="Create" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-primary nexo-profile-action" aria-label="Solicitar servicio a @profile.FullName">Solicitar servicio</a>
+                    <a asp-controller="Client" asp-action="CreateQuoteRequest" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-secondary nexo-profile-action" aria-label="Solicitar cotización a @profile.FullName">Solicitar cotización</a>
                 </article>
             }
         </div>

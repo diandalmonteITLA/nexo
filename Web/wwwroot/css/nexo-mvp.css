@@ -587,7 +587,7 @@ a {
 
 .nexo-professional-options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
     gap: .875rem;
 }
 

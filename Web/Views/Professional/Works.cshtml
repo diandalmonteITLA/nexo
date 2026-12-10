@@ -1,0 +1,113 @@
+﻿@{
+    ViewData["Title"] = "Mis trabajos";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Mis trabajos</h1>
+        <p class="text-muted">Comparte fotografías de tus trabajos realizados para demostrar tus habilidades y experiencia.</p>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-3">Agregar fotografías</h2>
+
+            <div class="mb-3">
+                <label for="workPhotos" class="form-label">Seleccionar fotografías</label>
+                <input type="file" id="workPhotos" class="form-control" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple />
+                <div class="form-text">
+                    Formatos permitidos: JPG, JPEG y PNG. Tamaño máximo: 5 MB por fotografía.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="workDescription" class="form-label">Descripción del trabajo</label>
+                <textarea id="workDescription" class="form-control" rows="3" maxlength="300" placeholder="Describe el trabajo realizado..."></textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary">
+                Agregar fotografía
+            </button>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <h2 class="h4 fw-bold">Mis fotografías</h2>
+        <p class="text-muted">Fotografías de ejemplo de tus trabajos realizados.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="work-photo work-photo-one">
+                    <span>Trabajo 01</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Instalación residencial</h3>
+                    <p class="text-muted small">Instalación y mantenimiento realizado en una residencia.</p>
+                    <button type="button" class="btn btn-outline-danger btn-sm">
+                        Eliminar fotografía
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="work-photo work-photo-two">
+                    <span>Trabajo 02</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Renovación de interiores</h3>
+                    <p class="text-muted small">Reparación y renovación de un espacio interior.</p>
+                    <button type="button" class="btn btn-outline-danger btn-sm">
+                        Eliminar fotografía
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="work-photo work-photo-three">
+                    <span>Trabajo 03</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Proyecto de instalación</h3>
+                    <p class="text-muted small">Resultado final de un proyecto de instalación.</p>
+                    <button type="button" class="btn btn-outline-danger btn-sm">
+                        Eliminar fotografía
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="public-works-section p-4 rounded-3">
+        <h2 class="h4 fw-bold">Vista del perfil público</h2>
+        <p class="text-muted">Así podrán visualizar tus trabajos los clientes que visiten tu perfil profesional.</p>
+
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <div class="public-work-card work-photo-one">
+                    <span>Trabajo 01</span>
+                </div>
+                <p class="mt-2 mb-0 fw-semibold">Instalación residencial</p>
+            </div>
+
+            <div class="col-md-4">
+                <div class="public-work-card work-photo-two">
+                    <span>Trabajo 02</span>
+                </div>
+                <p class="mt-2 mb-0 fw-semibold">Renovación de interiores</p>
+            </div>
+
+            <div class="col-md-4">
+                <div class="public-work-card work-photo-three">
+                    <span>Trabajo 03</span>
+                </div>
+                <p class="mt-2 mb-0 fw-semibold">Proyecto de instalación</p>
+            </div>
+        </div>
+    </section>
+</div>

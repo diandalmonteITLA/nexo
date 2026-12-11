@@ -1,4 +1,4 @@
-﻿using Infrastructure.Persistence.Context;
+using Infrastructure.Persistence.Context;
 using Core.Domain.Interfaces;
 using Infrastructure.Persistence.Repositories;
 using Infrastructure.Persistence.Seeds;
@@ -35,6 +35,8 @@ namespace Infrastructure.Persistence
             services.AddScoped<IProfessionalProfileRepository, ProfessionalProfileRepository>();
             services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
             services.AddScoped<IServiceReviewRepository, ServiceReviewRepository>();
+            services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IUserNotificationRepository, UserNotificationRepository>();
             services.AddScoped<IQuoteRequestRepository, QuoteRequestRepository>();
         }
 

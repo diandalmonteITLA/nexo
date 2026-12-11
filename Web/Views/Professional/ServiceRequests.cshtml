@@ -5,14 +5,12 @@
 }
 
 <section class="nexo-work-panel" aria-labelledby="received-requests-title">
-    <header class="nexo-page-heading">
+    <header class="nexo-page-heading nexo-service-heading">
         <h1 id="received-requests-title">Solicitudes recibidas</h1>
+        <a asp-controller="ProfessionalRequest" asp-action="Index" class="nexo-button nexo-button-secondary">Gestionar solicitudes</a>
     </header>
 
-    @if (TempData["SuccessMessage"] is string message)
-    {
-        <p class="nexo-notice" role="status">@message</p>
-    }
+    <partial name="_NexoStatusMessage" />
 
     @if (Model.Count == 0)
     {

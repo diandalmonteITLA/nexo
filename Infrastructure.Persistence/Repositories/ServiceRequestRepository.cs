@@ -30,5 +30,13 @@ namespace Infrastructure.Persistence.Repositories
                 .OrderByDescending(sr => sr.CreatedAt)
                 .ToListAsync();
         }
+
+        public Task<ServiceRequest?> GetByIdWithHistoryAsync(int id)
+        {
+            return _context.ServiceRequests
+                .Include(request => request.ProfessionalProfile)
+                .Include(request => request.History)
+                .FirstOrDefaultAsync(request => request.Id == id);
+        }
     }
 }

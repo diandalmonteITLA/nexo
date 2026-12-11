@@ -6,5 +6,6 @@ namespace Core.Domain.Interfaces
     {
         Task<List<ServiceRequest>> GetByClientIdAsync(string clientId);
         Task<List<ServiceRequest>> GetByProfessionalProfileIdAsync(int professionalProfileId);
+        Task<ServiceRequest?> GetByIdWithHistoryAsync(int id);
     }
 }

@@ -1,0 +1,40 @@
+@using Core.Application.Interfaces
+@model List<Core.Application.DTOs.Review.PublicReviewDto>
+@{
+    ViewData["Title"] = "Moderación de reseñas";
+}
+
+<h2>Moderación de reseñas</h2>
+<partial name="_StatusMessage" />
+<p>Alertas de soporte pendientes: <strong>@Model.Count(r => r.SupportAlertPending)</strong></p>
+
+@foreach (var review in Model)
+{
+    <article class="card mb-3">
+        <div class="card-body">
+            <strong>@review.AuthorName</strong> · @review.Rating/5 · @review.CreatedAt.ToString("dd/MM/yyyy")
+            @if (review.SupportAlertPending) { <span class="badge bg-danger">Alerta de soporte</span> }
+            @if (review.IsHidden) { <span class="badge bg-secondary">Oculta</span> }
+            <p>@review.Comment</p>
+            <div class="review-photos">
+                @foreach (var url in review.PhotoUrls)
+                {
+                    <img src="@url" alt="Fotografía adjunta" class="review-photo" />
+                }
+            </div>
+            @foreach (var reason in review.ReportReasons)
+            {
+                <div class="text-danger">Reporte: @reason</div>
+            }
+            <form asp-action="Moderate" method="post" class="mt-2 d-flex gap-2">
+                <input type="hidden" name="reviewId" value="@review.Id" />
+                <button name="moderation" value="@(review.IsHidden ? ModerationAction.Restore : ModerationAction.Hide)" class="btn btn-warning btn-sm">@(review.IsHidden ? "Restaurar" : "Ocultar")</button>
+                <button name="moderation" value="@ModerationAction.Delete" class="btn btn-danger btn-sm">Eliminar</button>
+                @if (review.SupportAlertPending || review.ReportReasons.Count > 0)
+                {
+                    <button name="moderation" value="@ModerationAction.CloseAlerts" class="btn btn-outline-secondary btn-sm">Marcar atendida</button>
+                }
+            </form>
+        </div>
+    </article>
+}

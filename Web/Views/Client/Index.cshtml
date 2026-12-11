@@ -144,6 +144,7 @@
                     </dl>
                     <a asp-controller="ServiceRequest" asp-action="Create" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-primary nexo-profile-action" aria-label="Solicitar servicio a @profile.FullName">Solicitar servicio</a>
                     <a asp-controller="Client" asp-action="CreateQuoteRequest" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-secondary nexo-profile-action" aria-label="Solicitar cotización a @profile.FullName">Solicitar cotización</a>
+                    <a asp-controller="Reputation" asp-action="Professional" asp-route-id="@profile.Id" class="nexo-button nexo-button-secondary nexo-profile-action">Ver reseñas</a>
                 </article>
             }
         </div>

@@ -16,6 +16,14 @@
         <p class="nexo-notice" role="status">@message</p>
     }
 
+    @if (ViewData["Notifications"] is List<Core.Application.DTOs.Notification.UserNotificationDto> notifications)
+    {
+        @foreach (var notification in notifications)
+        {
+            <p class="nexo-notice" role="status">@notification.Message</p>
+        }
+    }
+
     @if (Model.Count == 0)
     {
         <div class="nexo-page-section">

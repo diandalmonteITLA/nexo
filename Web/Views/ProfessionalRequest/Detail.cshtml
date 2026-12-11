@@ -1,0 +1,169 @@
+@using Core.Domain.Enums
+@model Core.Application.DTOs.ServiceRequest.ServiceRequestDetailDto
+@{
+    ViewData["Title"] = $"Solicitud #{Model.Id}";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="mb-0">
+            Solicitud #@Model.Id
+            <partial name="_ServiceRequestStatusBadge" model="Model.Status" />
+        </h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="ProfessionalRequest" asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+            @if (Model.CanEdit)
+            {
+                <a asp-controller="ProfessionalRequest" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Editar</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Información de la solicitud</div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Cliente</dt>
+                <dd class="col-sm-9">@Model.ClientName</dd>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ClientEmail))
+                {
+                    <dt class="col-sm-3">Correo</dt>
+                    <dd class="col-sm-9">@Model.ClientEmail</dd>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.ClientPhone))
+                {
+                    <dt class="col-sm-3">Teléfono</dt>
+                    <dd class="col-sm-9">@Model.ClientPhone</dd>
+                }
+
+                <dt class="col-sm-3">Servicio solicitado</dt>
+                <dd class="col-sm-9">@Model.Description</dd>
+
+                <dt class="col-sm-3">Dirección</dt>
+                <dd class="col-sm-9">@Model.Address</dd>
+
+                <dt class="col-sm-3">Fecha solicitada</dt>
+                <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+
+                <dt class="col-sm-3">Fecha programada</dt>
+                <dd class="col-sm-9">@Model.ScheduledDate.ToString("dd/MM/yyyy") - @Model.ScheduledTime</dd>
+
+                @if (!string.IsNullOrWhiteSpace(Model.StatusReason))
+                {
+                    <dt class="col-sm-3">Motivo (@Model.Status.GetDisplayName())</dt>
+                    <dd class="col-sm-9">@Model.StatusReason</dd>
+                }
+
+                <dt class="col-sm-3">Observaciones</dt>
+                <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Observations) ? "Sin observaciones" : Model.Observations)</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Actualizar estado</div>
+        <div class="card-body">
+            @if (!Model.AllowedTransitions.Any())
+            {
+                <p class="mb-0 text-muted">
+                    Esta solicitud está <strong>@Model.Status.GetDisplayName().ToLowerInvariant()</strong> y ya no puede modificarse.
+                </p>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-3 align-items-start">
+                    @foreach (var target in Model.AllowedTransitions)
+                    {
+                        if (target.RequiresReason())
+                        {
+                            <form asp-controller="ProfessionalRequest" asp-action="ChangeStatus" method="post" class="border rounded p-3" style="min-width: 280px;">
+                                <input type="hidden" name="Id" value="@Model.Id" />
+                                <input type="hidden" name="NewStatus" value="@target" />
+                                <label for="reason-@target" class="form-label fw-bold">Motivo (obligatorio)</label>
+                                <textarea id="reason-@target" name="Reason" class="form-control mb-2" rows="3"
+                                          maxlength="500" required
+                                          placeholder="Indica por qué vas a @(target == ServiceRequestStatus.Rejected ? "rechazar" : "cancelar") la solicitud"></textarea>
+                                <button type="submit" class="btn btn-danger w-100"
+                                        onclick="return confirm('¿Confirmas que deseas cambiar la solicitud a &quot;@target.GetDisplayName()&quot;?');">
+                                    @(target == ServiceRequestStatus.Rejected ? "Rechazar solicitud" : "Cancelar solicitud")
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            var actionLabel = target switch
+                            {
+                                ServiceRequestStatus.Accepted => "Aprobar solicitud",
+                                ServiceRequestStatus.InProgress => "Iniciar servicio",
+                                ServiceRequestStatus.Completed => "Marcar como completada",
+                                _ => target.GetDisplayName()
+                            };
+                            var buttonClass = target == ServiceRequestStatus.Completed ? "btn-success" : "btn-primary";
+
+                            <form asp-controller="ProfessionalRequest" asp-action="ChangeStatus" method="post">
+                                <input type="hidden" name="Id" value="@Model.Id" />
+                                <input type="hidden" name="NewStatus" value="@target" />
+                                <button type="submit" class="btn @buttonClass"
+                                        onclick="return confirm('¿Confirmas que deseas cambiar la solicitud a &quot;@target.GetDisplayName()&quot;?');">
+                                    @actionLabel
+                                </button>
+                            </form>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header fw-bold">Historial de cambios</div>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Usuario</th>
+                        <th>Cambio</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.History)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@entry.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@entry.ChangedByName</td>
+                            <td>
+                                @if (entry.PreviousStatus == null)
+                                {
+                                    <text>Solicitud creada</text>
+                                }
+                                else if (entry.PreviousStatus == entry.NewStatus)
+                                {
+                                    <text>Datos actualizados</text>
+                                }
+                                else
+                                {
+                                    <text>@entry.PreviousStatus.Value.GetDisplayName() &rarr; @entry.NewStatus.GetDisplayName()</text>
+                                }
+                            </td>
+                            <td>@entry.Comment</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

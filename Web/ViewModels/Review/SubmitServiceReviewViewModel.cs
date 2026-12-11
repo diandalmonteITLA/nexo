@@ -13,7 +13,10 @@ namespace Web.ViewModels.Review
         public string? Comment { get; set; }
 
         public int ServiceRequestId { get; set; }
+
+        #nullable disable
         public List<IFormFile> Photos { get; set; } = [];
+        #nullable restore
         public ServiceReviewPageDto Page { get; set; } = new();
     }
 }

@@ -8,6 +8,7 @@ namespace Core.Application.Extensions
         {
             ServiceRequestStatus.Pending => "Pendiente",
             ServiceRequestStatus.Accepted => "Aceptada",
+            ServiceRequestStatus.InProgress => "En proceso",
             ServiceRequestStatus.Rejected => "Rechazada",
             ServiceRequestStatus.Completed => "Completada",
             ServiceRequestStatus.Cancelled => "Cancelada",

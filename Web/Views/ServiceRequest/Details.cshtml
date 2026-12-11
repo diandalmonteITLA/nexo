@@ -66,7 +66,18 @@
             <div class="nexo-service-list">
                 @foreach (var review in Model.Reviews.Where(review => !review.IsMine))
                 {
-                    <partial name="_NexoServiceReview" model="review" />
+                    <article class="nexo-service">
+                        <partial name="_NexoServiceReview" model="review" />
+                        <form asp-controller="Reputation" asp-action="Report" method="post" class="nexo-form">
+                            <input type="hidden" name="reviewId" value="@review.Id" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                            <div class="nexo-field">
+                                <label for="report-reason-@review.Id">Motivo del reporte</label>
+                                <input id="report-reason-@review.Id" name="reason" type="text" maxlength="300" required />
+                            </div>
+                            <button type="submit" class="nexo-button nexo-button-danger nexo-service-action">Reportar reseña</button>
+                        </form>
+                    </article>
                 }
             </div>
         </section>

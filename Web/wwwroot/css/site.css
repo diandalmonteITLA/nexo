@@ -67,3 +67,39 @@ body {
     font-weight: 600;
     border-radius: 0.5rem;
 }
+
+.rating-stars {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.rating-label {
+    font-size: 2.5rem;
+    color: #adb5bd;
+    cursor: pointer;
+    padding-right: 4px;
+}
+
+    .rating-label.selected,
+    .rating-label:hover,
+    .rating-label:hover ~ .rating-label {
+        color: #ffc107;
+    }
+
+.rating-option:focus-visible + .rating-label {
+    outline: 2px solid #0d6efd;
+}
+
+.review-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.review-photo {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+}

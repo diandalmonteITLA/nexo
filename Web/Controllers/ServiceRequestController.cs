@@ -12,13 +12,16 @@ namespace Web.Controllers
     {
         private readonly IServiceRequestService _serviceRequestService;
         private readonly IServiceReviewService _serviceReviewService;
+        private readonly INotificationService _notificationService;
 
         public ServiceRequestController(
             IServiceRequestService serviceRequestService,
-            IServiceReviewService serviceReviewService)
+            IServiceReviewService serviceReviewService,
+            INotificationService notificationService)
         {
             _serviceRequestService = serviceRequestService;
             _serviceReviewService = serviceReviewService;
+            _notificationService = notificationService;
         }
 
         [HttpGet]
@@ -31,6 +34,7 @@ namespace Web.Controllers
             }
 
             var requests = await _serviceRequestService.GetClientRequestsAsync(clientId);
+            ViewData["Notifications"] = await _notificationService.GetUnreadAndMarkAsReadAsync(clientId);
             return View(requests);
         }
 

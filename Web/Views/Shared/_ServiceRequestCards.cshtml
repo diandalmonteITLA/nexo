@@ -18,6 +18,10 @@
                 <p class="nexo-service-status">@service.Status.ToSpanishText()</p>
             </div>
             <p class="nexo-service-description">@service.Description</p>
+            @if (!string.IsNullOrWhiteSpace(service.StatusReason))
+            {
+                <p class="nexo-subtle"><strong>Motivo</strong> · @service.StatusReason</p>
+            }
             <dl class="nexo-service-details">
                 <div>
                     <dt>Fecha y hora</dt>

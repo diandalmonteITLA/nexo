@@ -16,14 +16,14 @@ namespace Core.Application.ViewModels.Quote
         public List<QuoteImageViewModel> Images { get; set; } = new();
         public QuoteDto? ExistingQuote { get; set; }
 
-        [Required(ErrorMessage = "Indique el monto estimado.")]
+        [Required(ErrorMessage = "Ingresa el monto estimado de la cotización.")]
         [Range(0.01, 10000000, ErrorMessage = "El monto debe estar entre RD$0.01 y RD$10,000,000.")]
         [Display(Name = "Monto estimado (RD$)")]
         public decimal Amount { get; set; }
 
-        [Required(ErrorMessage = "Indique el tiempo apróximado de ejecución.")]
+        [Required(ErrorMessage = "Ingresa el tiempo estimado para realizar el trabajo.")]
         [StringLength(100, ErrorMessage = "El tiempo estimado no puede exceder 100 caracteres.")]
-        [Display(Name = "Tiempo apróximado de ejecución")]
+        [Display(Name = "Tiempo estimado")]
         public string EstimatedDuration { get; set; } = string.Empty;
 
         [StringLength(1000, ErrorMessage = "Los comentarios no pueden exceder 1000 caracteres.")]

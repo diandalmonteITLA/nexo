@@ -44,7 +44,7 @@ namespace Web.Controllers
             }
 
             var page = await _serviceReviewService.GetReviewPageAsync(id, clientId);
-            return page == null || page.Request.ClientId != clientId ? NotFound() : View(page);
+            return page == null || page.Request.ClientId != clientId ? this.RequestUnavailable() : View(page);
         }
 
         [HttpGet]

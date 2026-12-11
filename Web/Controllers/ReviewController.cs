@@ -33,7 +33,7 @@ namespace Web.Controllers
             var page = await _reviewService.GetReviewPageAsync(id, userId);
             if (page == null)
             {
-                return NotFound();
+                return this.RequestUnavailable();
             }
 
             return View(new SubmitServiceReviewViewModel
@@ -57,7 +57,7 @@ namespace Web.Controllers
             var page = await _reviewService.GetReviewPageAsync(model.ServiceRequestId, userId);
             if (page == null)
             {
-                return NotFound();
+                return this.RequestUnavailable();
             }
 
             model.Page = page;

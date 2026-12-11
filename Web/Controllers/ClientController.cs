@@ -133,7 +133,7 @@ namespace Web.Controllers
 
             if (viewModel.SelectedProfessionalIds.Count == 0)
             {
-                ModelState.AddModelError(nameof(viewModel.SelectedProfessionalIds), "Debe seleccionar al menos un profesional.");
+                ModelState.AddModelError(nameof(viewModel.SelectedProfessionalIds), "Selecciona al menos un profesional para enviar la solicitud.");
             }
 
             var validImageCount = images?.Count(image => image != null && image.Length > 0) ?? 0;
@@ -174,7 +174,7 @@ namespace Web.Controllers
                 return View(viewModel);
             }
 
-            TempData["SuccessMessage"] = "Solicitud enviada. Te notificaremos cuando los profesionales respondan.";
+            TempData["SuccessMessage"] = "Solicitud enviada. Consulta las propuestas en Mis cotizaciones cuando los profesionales respondan.";
             return RedirectToAction(nameof(QuoteRequestDetails), new { id = response.QuoteRequestId });
         }
 
@@ -203,7 +203,7 @@ namespace Web.Controllers
             var detail = await _quoteRequestService.GetClientRequestAsync(id, userId);
             if (detail == null)
             {
-                return NotFound();
+                return this.RequestUnavailable();
             }
 
             return View(MapDetails(detail));

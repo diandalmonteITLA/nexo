@@ -152,7 +152,7 @@ namespace Web.Controllers
             var dto = await _quoteRequestService.GetProfessionalRequestAsync(recipientId, userId);
             if (dto == null)
             {
-                return NotFound();
+                return this.RequestUnavailable();
             }
 
             var viewModel = new RespondQuoteViewModel();
@@ -173,7 +173,7 @@ namespace Web.Controllers
             var dto = await _quoteRequestService.GetProfessionalRequestAsync(viewModel.RecipientId, userId);
             if (dto == null)
             {
-                return NotFound();
+                return this.RequestUnavailable();
             }
 
             ApplyRequestData(viewModel, dto);

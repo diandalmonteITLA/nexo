@@ -1,0 +1,14 @@
+@{
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Solicitud no disponible";
+}
+
+<section class="nexo-work-panel nexo-flow" aria-labelledby="request-unavailable-title">
+    <header class="nexo-page-heading">
+        <h1 id="request-unavailable-title">No pudimos abrir esta solicitud</h1>
+        <p>Revisa el enlace o vuelve al inicio para consultar tus solicitudes.</p>
+    </header>
+    <div class="nexo-page-actions">
+        <a asp-controller="Login" asp-action="Index" class="nexo-button nexo-button-primary">Volver al inicio</a>
+    </div>
+</section>

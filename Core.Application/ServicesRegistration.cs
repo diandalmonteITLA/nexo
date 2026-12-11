@@ -10,6 +10,8 @@ namespace Core.Application
         {
             services.AddScoped<IProfessionalProfileService, ProfessionalProfileService>();
             services.AddScoped<IServiceRequestService, ServiceRequestService>();
+            services.AddScoped<IServiceRequestManagementService, ServiceRequestManagementService>();
+            services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IServiceReviewService, ServiceReviewService>();
             services.AddScoped<IReputationService, ReputationService>();
             services.AddScoped<IQuoteRequestService, QuoteRequestService>();

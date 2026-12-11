@@ -1,0 +1,8 @@
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <p class="nexo-notice" role="status">@successMessage</p>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <p class="nexo-form-error nexo-message" role="alert">@errorMessage</p>
+}

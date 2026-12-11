@@ -4,30 +4,30 @@ namespace Core.Application.ViewModels.Login
 {
     public class RegisterViewModel
     {
-        [Required(ErrorMessage = "Nombre es requerido.")]
+        [Required(ErrorMessage = "Ingresa tu nombre.")]
         public string Name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Apellido es requerido.")]
+        [Required(ErrorMessage = "Ingresa tu apellido.")]
         public string LastName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Email es requerido.")]
-        [EmailAddress(ErrorMessage = "Introduzca una direccion de email valdia.")]
+        [Required(ErrorMessage = "Ingresa tu correo electrónico.")]
+        [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Contraseña es requerida.")]
+        [Required(ErrorMessage = "Ingresa una contraseña.")]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Por favor confirme su contraseña.")]
+        [Required(ErrorMessage = "Confirma tu contraseña.")]
         [DataType(DataType.Password)]
         [Compare(nameof(Password), ErrorMessage = "Las contraseñas no coinciden.")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Numero de telefono es requerido")]
-        [Phone(ErrorMessage = "Introduzca un numero de telefono valido.")]
+        [Required(ErrorMessage = "Ingresa tu número de teléfono.")]
+        [Phone(ErrorMessage = "Ingresa un número de teléfono válido.")]
         public string Phone { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Por favor seleccione su tipo de cuenta.")]
+        [Required(ErrorMessage = "Selecciona el tipo de cuenta.")]
         public string Role { get; set; } = string.Empty;
     }
 }

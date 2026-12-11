@@ -48,8 +48,12 @@ namespace Core.Application.Services
 
             var result = new ProfessionalReputationDto
             {
+                ProfileId = profile.Id,
                 FullName = $"{user.Name} {user.LastName}".Trim(),
                 Specialty = profile.Specialty.GetDisplayName(),
+                Description = profile.Description,
+                Location = profile.Location,
+                IsActive = profile.IsActive,
                 AverageRating = CalculateAverage(reviews)
             };
             foreach (var review in reviews)

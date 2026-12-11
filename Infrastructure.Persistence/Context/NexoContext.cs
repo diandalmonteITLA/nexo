@@ -14,6 +14,7 @@ public class NexoContext : DbContext
     public DbSet<ServiceReviewPhoto> ServiceReviewPhotos { get; set; }
     public DbSet<ReviewReport> ReviewReports { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<UserNotification> UserNotifications { get; set; }
     public DbSet<QuoteRequest> QuoteRequests { get; set; }
     public DbSet<QuoteRequestProfessional> QuoteRequestProfessionals { get; set; }
     public DbSet<Quote> Quotes { get; set; }

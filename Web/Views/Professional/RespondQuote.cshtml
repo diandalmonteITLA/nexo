@@ -1,120 +1,80 @@
 @model Core.Application.ViewModels.Quote.RespondQuoteViewModel
-
 @{
-    ViewData["Title"] = "Responder solicitud";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = Model.HasResponded ? "Detalle de solicitud" : "Responder cotización";
 }
 
-<div class="container mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="mb-0">Responder solicitud de cotización</h2>
-        <a asp-controller="Professional" asp-action="QuoteRequests" class="btn btn-outline-secondary btn-sm">
-            Volver a solicitudes
-        </a>
-    </div>
+<section class="nexo-work-panel nexo-flow" aria-labelledby="respond-quote-title">
+    <header class="nexo-page-heading nexo-service-heading">
+        <h1 id="respond-quote-title">@ViewData["Title"]</h1>
+        <a asp-action="QuoteRequests" class="nexo-button nexo-button-secondary">Volver a cotizaciones</a>
+    </header>
 
-    <partial name="_StatusMessage" />
+    <partial name="_NexoStatusMessage" />
 
-    <div class="card mb-3">
-        <div class="card-header">
-            Solicitud #@Model.QuoteRequestId — <strong>@Model.ClientName</strong>
-        </div>
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Categoría</dt>
-                <dd class="col-sm-9">@Model.Specialty.GetDisplayName()</dd>
+    <section class="nexo-service" aria-labelledby="quote-requester-title">
+        <h2 id="quote-requester-title">@Model.ClientName</h2>
+        <p class="nexo-subtle">Solicitud #@Model.QuoteRequestId</p>
+        <dl class="nexo-service-details">
+            <div><dt>Categoría</dt><dd>@Model.Specialty.GetDisplayName()</dd></div>
+            <div><dt>Sector</dt><dd>@Model.Location</dd></div>
+            <div><dt>Fecha de solicitud</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy · HH:mm")</dd></div>
+        </dl>
+        <p class="nexo-service-description">@Model.Description</p>
+        <partial name="_NexoQuotePhotos" model="Model.Images" />
+    </section>
 
-                <dt class="col-sm-3">Ubicación / sector</dt>
-                <dd class="col-sm-9">@Model.Location</dd>
-
-                <dt class="col-sm-3">Fecha</dt>
-                <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</dd>
-
-                <dt class="col-sm-3">Descripción</dt>
-                <dd class="col-sm-9" style="white-space: pre-line;">@Model.Description</dd>
-            </dl>
-
-            @if (Model.Images.Any())
-            {
-                <hr />
-                <p class="mb-2 fw-semibold">Fotografías de referencia</p>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var image in Model.Images)
-                    {
-                        <a href="@image.FilePath" target="_blank" rel="noopener">
-                            <img src="@image.FilePath"
-                                 alt="@image.OriginalFileName"
-                                 class="img-thumbnail"
-                                 style="max-height: 120px;" />
-                        </a>
-                    }
-                </div>
-            }
-        </div>
-    </div>
-
-    @if (Model.HasResponded)
+    @if (Model.ExistingQuote is { } quote)
     {
-        <div class="alert alert-info">
-            <h5 class="alert-heading">Ya enviaste tu cotización</h5>
-            <p class="mb-1"><strong>Monto:</strong> RD$ @Model.ExistingQuote!.Amount.ToString("N2")</p>
-            <p class="mb-1"><strong>Tiempo estimado:</strong> @Model.ExistingQuote.EstimatedDuration</p>
-            @if (!string.IsNullOrWhiteSpace(Model.ExistingQuote.Comments))
+        <section class="nexo-service" aria-labelledby="sent-quote-title">
+            <div class="nexo-service-heading">
+                <h2 id="sent-quote-title">Tu propuesta</h2>
+                <span class="nexo-service-status" data-status="@quote.Status">@quote.Status.ToSpanishText()</span>
+            </div>
+            <dl class="nexo-service-details">
+                <div><dt>Monto estimado</dt><dd>RD$ @quote.Amount.ToString("N2")</dd></div>
+                <div><dt>Tiempo estimado</dt><dd>@quote.EstimatedDuration</dd></div>
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(quote.Comments))
             {
-                <p class="mb-1"><strong>Comentarios:</strong> @Model.ExistingQuote.Comments</p>
+                <p class="nexo-service-description">@quote.Comments</p>
             }
-            <p class="mb-0">
-                Estado de la cotización:
-                <span class="badge @Model.ExistingQuote.Status.ToBadgeClass()">
-                    @Model.ExistingQuote.Status.ToSpanishText()
-                </span>
-            </p>
-        </div>
+        </section>
     }
     else
     {
-        <div class="card">
-            <div class="card-header">Tu cotización</div>
-            <div class="card-body">
-                <form asp-controller="Professional" asp-action="RespondQuote" method="post">
-                    <input type="hidden" asp-for="RecipientId" />
+        <section class="nexo-page-section" aria-labelledby="quote-form-title">
+            <h2 id="quote-form-title">Tu propuesta</h2>
+            <form asp-action="RespondQuote" method="post" class="nexo-form">
+                <input type="hidden" asp-for="RecipientId" />
+                <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
 
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Amount" class="form-label"></label>
-                        <input asp-for="Amount"
-                               type="number"
-                               step="0.01"
-                               min="0.01"
-                               class="form-control" />
-                        <span asp-validation-for="Amount" class="text-danger"></span>
+                <div class="nexo-field-row">
+                    <div class="nexo-field">
+                        <label asp-for="Amount">Monto estimado en RD$</label>
+                        <input asp-for="Amount" type="number" step="0.01" min="0.01" max="10000000" aria-describedby="quote-amount-error" required />
+                        <span asp-validation-for="Amount" id="quote-amount-error" class="nexo-field-error"></span>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="EstimatedDuration" class="form-label"></label>
-                        <input asp-for="EstimatedDuration"
-                               class="form-control"
-                               placeholder="Ej: 2 horas, 1 día, 3 días" />
-                        <span asp-validation-for="EstimatedDuration" class="text-danger"></span>
+                    <div class="nexo-field">
+                        <label asp-for="EstimatedDuration">Tiempo estimado</label>
+                        <input asp-for="EstimatedDuration" maxlength="100" placeholder="Ej. 2 horas" aria-describedby="quote-duration-error" required />
+                        <span asp-validation-for="EstimatedDuration" id="quote-duration-error" class="nexo-field-error"></span>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Comments" class="form-label"></label>
-                        <textarea asp-for="Comments"
-                                  class="form-control"
-                                  rows="4"
-                                  maxlength="1000"
-                                  placeholder="Detalles sobre materiales, condiciones o disponibilidad."></textarea>
-                        <span asp-validation-for="Comments" class="text-danger"></span>
-                    </div>
+                <div class="nexo-field">
+                    <label asp-for="Comments">Comentarios (opcional)</label>
+                    <textarea asp-for="Comments" rows="4" maxlength="1000" aria-describedby="quote-comments-error"></textarea>
+                    <span asp-validation-for="Comments" id="quote-comments-error" class="nexo-field-error"></span>
+                </div>
 
-                    <button type="submit" class="btn btn-primary">Enviar cotización</button>
-                </form>
-            </div>
-        </div>
+                <button type="submit" class="nexo-button nexo-button-primary">Enviar cotización</button>
+            </form>
+        </section>
     }
-</div>
+</section>
 
 @section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

@@ -50,7 +50,7 @@ namespace Web.Controllers
                     return redirect;
                 }
 
-                ModelState.AddModelError(string.Empty, "Tu cuenta no tiene asignado un rol valido");
+                ModelState.AddModelError(string.Empty, "Tu cuenta no tiene asignado un rol válido.");
                 vm.Password = string.Empty;
                 return View(vm);
             }
@@ -93,7 +93,7 @@ namespace Web.Controllers
             var allowedRoles = new[] { Roles.Professional.ToString(), Roles.Client.ToString() };
             if (!allowedRoles.Contains(vm.Role))
             {
-                ModelState.AddModelError(nameof(vm.Role), "Please select a valid account type.");
+                ModelState.AddModelError(nameof(vm.Role), "Selecciona un tipo de cuenta válido.");
                 return View(vm);
             }
 

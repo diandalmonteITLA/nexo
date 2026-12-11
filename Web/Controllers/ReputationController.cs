@@ -19,7 +19,7 @@ namespace Web.Controllers
         public async Task<IActionResult> Professional(int id)
         {
             var model = await _reputation.GetProfessionalAsync(id, UserId);
-            return model == null ? NotFound() : View(model);
+            return model == null ? this.RequestUnavailable() : View(model);
         }
 
         [HttpGet]
@@ -34,9 +34,18 @@ namespace Web.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Report(int reviewId, string reason, string? returnUrl)
         {
-            TempData["SuccessMessage"] = await _reputation.ReportAsync(reviewId, UserId, reason)
-                ? "Gracias. Un administrador revisará la reseña."
-                : "No se pudo registrar el reporte (quizá ya la reportaste).";
+            if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 300)
+            {
+                TempData["ErrorMessage"] = "Escribe un motivo de hasta 300 caracteres para enviar el reporte.";
+            }
+            else if (await _reputation.ReportAsync(reviewId, UserId, reason))
+            {
+                TempData["SuccessMessage"] = "Gracias. Un administrador revisará la reseña.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "No pudimos enviar el reporte. Comprueba si ya reportaste esta reseña.";
+            }
             return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Login");
         }
 

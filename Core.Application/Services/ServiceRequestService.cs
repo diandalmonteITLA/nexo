@@ -11,13 +11,16 @@ namespace Core.Application.Services
     {
         private readonly IServiceRequestRepository _requestRepository;
         private readonly IProfessionalProfileRepository _profileRepository;
+        private readonly IProfessionalProfileService _profileService;
 
         public ServiceRequestService(
             IServiceRequestRepository requestRepository,
-            IProfessionalProfileRepository profileRepository)
+            IProfessionalProfileRepository profileRepository,
+            IProfessionalProfileService profileService)
         {
             _requestRepository = requestRepository;
             _profileRepository = profileRepository;
+            _profileService = profileService;
         }
 
         public async Task<(bool HasError, string? Error)> CreateAsync(CreateServiceRequestViewModel vm, string clientId)
@@ -75,35 +78,47 @@ namespace Core.Application.Services
         public async Task<List<ServiceRequestDto>> GetClientRequestsAsync(string clientId)
         {
             var requests = await _requestRepository.GetByClientIdAsync(clientId);
+            return requests.Select(ToDto).ToList();
+        }
 
-            return requests.Select(r => new ServiceRequestDto
+        public async Task<List<ServiceRequestDto>> GetProfessionalRequestsAsync(string professionalUserId)
+        {
+            var profile = await _profileRepository.GetByUserIdAsync(professionalUserId);
+            if (profile == null)
             {
-                Id = r.Id,
-                ClientId = r.ClientId,
-                ProfessionalProfileId = r.ProfessionalProfileId,
-                ProfessionalSpecialty = r.ProfessionalProfile?.Specialty.ToString() ?? "General",
-                Description = r.Description,
-                ScheduledDate = r.ScheduledDate,
-                ScheduledTime = r.ScheduledTime,
-                Address = r.Address,
-                Status = r.Status,
-                StatusReason = r.StatusReason,
-                CreatedAt = r.CreatedAt
-            }).ToList();
+                return [];
+            }
+
+            var requests = await _requestRepository.GetByProfessionalProfileIdAsync(profile.Id);
+            return requests.Select(ToDto).ToList();
         }
 
         public async Task<List<ProfessionalOptionDto>> GetActiveProfessionalsAsync()
         {
-            var professionals = await _profileRepository.GetAllAsync();
+            var professionals = await _profileService.GetAllActiveProfilesAsync();
 
             return professionals
-                .Where(p => p.IsActive)
                 .Select(p => new ProfessionalOptionDto
                 {
                     Id = p.Id,
-                    DisplayText = $"Profesional #{p.Id} - {p.Specialty} ({p.Location ?? "Sin ubicación"})"
+                    DisplayText = $"{p.FullName} · {p.Specialty.GetDisplayName()} ({p.Location ?? "Sin ubicación"})"
                 })
                 .ToList();
         }
+
+        private static ServiceRequestDto ToDto(ServiceRequest request) => new()
+        {
+            Id = request.Id,
+            ClientId = request.ClientId,
+            ProfessionalProfileId = request.ProfessionalProfileId,
+            ProfessionalSpecialty = request.ProfessionalProfile?.Specialty.ToString() ?? "General",
+            Description = request.Description,
+            ScheduledDate = request.ScheduledDate,
+            ScheduledTime = request.ScheduledTime,
+            Address = request.Address,
+            Status = request.Status,
+            StatusReason = request.StatusReason,
+            CreatedAt = request.CreatedAt
+        };
     }
 }

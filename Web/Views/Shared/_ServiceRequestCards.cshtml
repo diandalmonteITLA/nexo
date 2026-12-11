@@ -1,0 +1,47 @@
+@using Core.Domain.Enums
+@model List<Core.Application.DTOs.ServiceRequest.ServiceRequestDto>
+@{
+    var isClientList = ViewData["NexoServiceList"] is true;
+}
+
+<div class="nexo-service-list">
+    @foreach (var service in Model)
+    {
+        var specialty = Enum.TryParse<Specialty>(service.ProfessionalSpecialty, out var value)
+            ? value.GetDisplayName()
+            : service.ProfessionalSpecialty;
+        var title = isClientList ? specialty : $"Solicitud #{service.Id}";
+
+        <article class="nexo-service" aria-labelledby="service-@service.Id">
+            <div class="nexo-service-heading">
+                <h2 id="service-@service.Id">@title</h2>
+                <partial name="_ServiceRequestStatusBadge" model="service.Status" />
+            </div>
+            <p class="nexo-service-description">@service.Description</p>
+            @if (!string.IsNullOrWhiteSpace(service.StatusReason))
+            {
+                <p class="nexo-subtle"><strong>Motivo</strong> · @service.StatusReason</p>
+            }
+            <dl class="nexo-service-details">
+                <div>
+                    <dt>Fecha y hora</dt>
+                    <dd>@service.ScheduledDate.ToString("dd/MM/yyyy") · @service.ScheduledTime</dd>
+                </div>
+                <div>
+                    <dt>Dirección</dt>
+                    <dd>@service.Address</dd>
+                </div>
+            </dl>
+            <div class="nexo-inline-actions">
+                <a asp-controller="@(isClientList ? "ServiceRequest" : "ProfessionalRequest")"
+                   asp-action="@(isClientList ? "Details" : "Detail")" asp-route-id="@service.Id"
+                   class="nexo-button nexo-button-secondary">Ver detalle</a>
+                @if (!isClientList && service.Status == ServiceRequestStatus.Completed)
+                {
+                    <a asp-controller="Review" asp-action="Create" asp-route-id="@service.Id"
+                       class="nexo-button nexo-button-secondary">Calificar cliente</a>
+                }
+            </div>
+        </article>
+    }
+</div>

@@ -1,3 +1,42 @@
 ﻿@{
-    ViewData["Title"] = "Home";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Inicio profesional";
 }
+
+<section class="nexo-work-panel" aria-labelledby="professional-home-title">
+    <header class="nexo-page-heading">
+        <h1 id="professional-home-title">Inicio profesional</h1>
+    </header>
+
+    @if (TempData["ErrorMessage"] is string message)
+    {
+        <p class="nexo-form-error" role="alert">@message</p>
+    }
+
+    <div class="nexo-professional-options">
+        <a asp-action="ServiceRequests" class="nexo-professional-option">
+            <strong>Solicitudes recibidas</strong>
+            <span>Consulta la fecha, la dirección y el estado de cada solicitud.</span>
+        </a>
+        <a asp-action="QuoteRequests" class="nexo-professional-option">
+            <strong>Solicitudes de cotización</strong>
+            <span>Responde con un monto y un tiempo estimados.</span>
+        </a>
+        <a asp-action="Profile" class="nexo-professional-option">
+            <strong>Mi perfil</strong>
+            <span>Edita tu especialidad, zona de servicio y descripción.</span>
+        </a>
+        <a asp-action="Works" class="nexo-professional-option">
+            <strong>Mis trabajos</strong>
+            <span>Consulta la vista previa de tu portafolio.</span>
+        </a>
+        <a asp-controller="Reputation" asp-action="Mine" class="nexo-professional-option">
+            <strong>Mis reseñas</strong>
+            <span>Consulta cómo te han calificado tus clientes.</span>
+        </a>
+        <a asp-controller="Reputation" asp-action="Notifications" class="nexo-professional-option">
+            <strong>Notificaciones</strong>
+            <span>Consulta los avisos sobre tu actividad.</span>
+        </a>
+    </div>
+</section>

@@ -1,65 +1,69 @@
 @model Core.Application.ViewModels.ServiceRequest.CreateServiceRequestViewModel
 @{
-    ViewData["Title"] = "Solicitar y Agendar Servicio";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Solicitar servicio";
 }
 
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Solicitar y Agendar Servicio</h4>
+<section class="nexo-work-panel" aria-labelledby="request-title">
+    <header class="nexo-page-heading">
+        <h1 id="request-title">Solicitar servicio</h1>
+        <p>Elige un profesional y propón una fecha y una hora.</p>
+    </header>
+
+    <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
+
+    @if (Model.AvailableProfessionals.Count == 0)
+    {
+        <div class="nexo-form">
+            <h2>Aún no hay profesionales disponibles</h2>
+            <a asp-controller="Client" asp-action="Index" class="nexo-button nexo-button-secondary">Volver a explorar</a>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Create" method="post" class="nexo-form">
+            <div class="nexo-field">
+                <label asp-for="ProfessionalProfileId">Profesional</label>
+                <select asp-for="ProfessionalProfileId" asp-items="@(new SelectList(Model.AvailableProfessionals, "Id", "DisplayText"))" aria-describedby="request-professional-error" required>
+                    <option value="">Selecciona un profesional</option>
+                </select>
+                <span asp-validation-for="ProfessionalProfileId" id="request-professional-error" class="nexo-field-error"></span>
+            </div>
+
+            <div class="nexo-field">
+                <label asp-for="Description">¿Qué trabajo necesitas?</label>
+                <textarea asp-for="Description" rows="4" maxlength="1000" aria-describedby="request-description-error" required></textarea>
+                <span asp-validation-for="Description" id="request-description-error" class="nexo-field-error"></span>
+            </div>
+
+            <div class="nexo-field">
+                <label asp-for="Address">Dirección del servicio</label>
+                <input asp-for="Address" maxlength="250" aria-describedby="request-address-error" required />
+                <span asp-validation-for="Address" id="request-address-error" class="nexo-field-error"></span>
+            </div>
+
+            <div class="nexo-field-row">
+                <div class="nexo-field">
+                    <label asp-for="ScheduledDate">Fecha preferida</label>
+                    <input asp-for="ScheduledDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" aria-describedby="request-date-error" required />
+                    <span asp-validation-for="ScheduledDate" id="request-date-error" class="nexo-field-error"></span>
                 </div>
-                <div class="card-body">
-                    <form asp-action="Create" method="post">
-                        @Html.AntiForgeryToken()
-                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                        <div class="mb-3">
-                            <label asp-for="ProfessionalProfileId" class="form-label fw-bold"></label>
-                            <select asp-for="ProfessionalProfileId" asp-items="@(new SelectList(Model.AvailableProfessionals, "Id", "DisplayText"))" class="form-select">
-                                <option value="">-- Seleccione un profesional --</option>
-                            </select>
-                            <span asp-validation-for="ProfessionalProfileId" class="text-danger"></span>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="ScheduledDate" class="form-label fw-bold"></label>
-                                <input asp-for="ScheduledDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
-                                <span asp-validation-for="ScheduledDate" class="text-danger"></span>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="ScheduledTime" class="form-label fw-bold"></label>
-                                <input asp-for="ScheduledTime" type="time" class="form-control" />
-                                <span asp-validation-for="ScheduledTime" class="text-danger"></span>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Address" class="form-label fw-bold"></label>
-                            <input asp-for="Address" class="form-control" placeholder="Ej. Calle Principal #123, Sector..." />
-                            <span asp-validation-for="Address" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Description" class="form-label fw-bold"></label>
-                            <textarea asp-for="Description" rows="4" class="form-control" placeholder="Describe detalladamente el servicio que necesitas..."></textarea>
-                            <span asp-validation-for="Description" class="text-danger"></span>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-                            <button type="submit" class="btn btn-primary">Confirmar Agendamiento</button>
-                        </div>
-                    </form>
+                <div class="nexo-field">
+                    <label asp-for="ScheduledTime">Hora preferida</label>
+                    <input asp-for="ScheduledTime" type="time" aria-describedby="request-time-error" required />
+                    <span asp-validation-for="ScheduledTime" id="request-time-error" class="nexo-field-error"></span>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
+
+            <div class="nexo-page-actions">
+                <a asp-action="Index" class="nexo-button nexo-button-secondary">Cancelar</a>
+                <button type="submit" class="nexo-button nexo-button-primary">Enviar solicitud</button>
+            </div>
+        </form>
+    }
+</section>
 
 @section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

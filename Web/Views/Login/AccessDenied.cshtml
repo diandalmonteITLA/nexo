@@ -1,35 +1,32 @@
 @{
+    Layout = "_NexoLayout";
     ViewData["Title"] = "Acceso denegado";
     var role = ViewBag.CurrentRol as string ?? string.Empty;
 }
 
-<div class="container mt-5">
-    <div class="alert alert-danger">
-        <h2 class="alert-heading">Acceso denegado</h2>
-        <p class="mb-0">Tu cuenta no tiene permiso para acceder a esta sección.</p>
-    </div>
+<section class="nexo-work-panel nexo-flow" aria-labelledby="access-denied-title">
+    <header class="nexo-page-heading">
+        <h1 id="access-denied-title">Acceso denegado</h1>
+        <p>Tu cuenta no tiene permiso para acceder a esta sección.</p>
+    </header>
 
-    <div class="d-flex flex-wrap gap-2">
-        @if (role == Roles.Professional.ToString())
+    <div class="nexo-inline-actions">
+        @if (role == nameof(Roles.Professional))
         {
-            <a asp-controller="Professional" asp-action="Index" class="btn btn-primary">
-                Ir a mi panel profesional
-            </a>
+            <a asp-controller="Professional" asp-action="Index" class="nexo-button nexo-button-primary">Ir a mi inicio profesional</a>
         }
-        else if (role == Roles.Client.ToString())
+        else if (role == nameof(Roles.Client))
         {
-            <a asp-controller="Client" asp-action="Index" class="btn btn-primary">
-                Ir a profesionales
-            </a>
-            <a asp-controller="Client" asp-action="MyQuoteRequests" class="btn btn-outline-secondary">
-                Mis solicitudes
-            </a>
+            <a asp-controller="Client" asp-action="Index" class="nexo-button nexo-button-primary">Explorar profesionales</a>
+            <a asp-controller="Client" asp-action="MyQuoteRequests" class="nexo-button nexo-button-secondary">Mis cotizaciones</a>
+        }
+        else if (role == nameof(Roles.Admin))
+        {
+            <a asp-controller="Admin" asp-action="Reviews" class="nexo-button nexo-button-primary">Ir a moderación</a>
         }
         else
         {
-            <a asp-controller="Login" asp-action="Index" class="btn btn-primary">
-                Volver al inicio
-            </a>
+            <a asp-controller="Login" asp-action="Index" class="nexo-button nexo-button-primary">Volver al inicio</a>
         }
     </div>
-</div>
+</section>

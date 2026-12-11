@@ -2,8 +2,12 @@ namespace Core.Application.DTOs.Review
 {
     public class ProfessionalReputationDto
     {
+        public int ProfileId { get; set; }
         public string FullName { get; set; } = string.Empty;
         public string Specialty { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string? Location { get; set; }
+        public bool IsActive { get; set; }
         public decimal? AverageRating { get; set; }
         public List<PublicReviewDto> Reviews { get; set; } = [];
     }

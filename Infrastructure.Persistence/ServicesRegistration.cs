@@ -36,6 +36,7 @@ namespace Infrastructure.Persistence
             services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
             services.AddScoped<IServiceReviewRepository, ServiceReviewRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IUserNotificationRepository, UserNotificationRepository>();
             services.AddScoped<IQuoteRequestRepository, QuoteRequestRepository>();
         }
 

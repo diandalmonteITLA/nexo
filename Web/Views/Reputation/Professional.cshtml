@@ -1,34 +1,82 @@
 @model Core.Application.DTOs.Review.ProfessionalReputationDto
 @{
+    Layout = "_NexoLayout";
     ViewData["Title"] = Model.FullName;
 }
 
-<h2 class="mb-1">@Model.FullName</h2>
-<p class="text-body-secondary">@Model.Specialty · @(Model.AverageRating is decimal avg ? $"★ {avg:0.0} / 5 ({Model.Reviews.Count})" : "Sin reseñas")</p>
-<partial name="_StatusMessage" />
+<section class="nexo-work-panel nexo-flow" aria-labelledby="public-profile-title">
+    <header class="nexo-page-heading nexo-flow">
+        <div>
+            <h1 id="public-profile-title">@Model.FullName</h1>
+            <p>@Model.Specialty@(string.IsNullOrWhiteSpace(Model.Location) ? "" : $" · {Model.Location}")</p>
+        </div>
+        <p class="nexo-rating">
+            @(Model.AverageRating is decimal average
+                ? $"★ {average:0.0} de 5 · {Model.Reviews.Count} {(Model.Reviews.Count == 1 ? "reseña" : "reseñas")}"
+                : "Todavía sin reseñas")
+        </p>
+    </header>
 
-@foreach (var review in Model.Reviews)
-{
-    <article class="card mb-3">
-        <div class="card-body">
-            <strong>@review.AuthorName</strong> · @review.CreatedAt.ToString("dd/MM/yyyy")
-            <div class="text-warning" aria-label="@review.Rating de 5 estrellas">@(new string('★', review.Rating))</div>
-            <p class="mb-0">@review.Comment</p>
-            <div class="review-photos mt-2">
-                @foreach (var url in review.PhotoUrls)
+    <partial name="_NexoStatusMessage" />
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="nexo-service-description">@Model.Description</p>
+    }
+
+    @if (User.IsInRole(nameof(Roles.Client)) && Model.IsActive)
+    {
+        <div class="nexo-inline-actions">
+            <a asp-controller="ServiceRequest" asp-action="Create" asp-route-professionalId="@Model.ProfileId" class="nexo-button nexo-button-primary">Solicitar servicio</a>
+            <a asp-controller="Client" asp-action="CreateQuoteRequest" asp-route-professionalId="@Model.ProfileId" class="nexo-button nexo-button-secondary">Pedir cotización</a>
+        </div>
+    }
+
+    <section class="nexo-page-section nexo-flow" aria-labelledby="public-reviews-title">
+        <h2 id="public-reviews-title">Reseñas</h2>
+        @if (Model.Reviews.Count == 0)
+        {
+            <p class="nexo-subtle">Este profesional aún no tiene reseñas publicadas.</p>
+        }
+        else
+        {
+            <div class="nexo-service-list">
+                @foreach (var review in Model.Reviews)
                 {
-                    <img src="@url" alt="Fotografía del trabajo" class="review-photo" />
+                    <article class="nexo-service">
+                        <div class="nexo-service-heading">
+                            <strong>@review.AuthorName</strong>
+                            <span class="nexo-subtle">@review.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <p class="nexo-rating">★ @review.Rating de 5</p>
+                        <p class="nexo-service-description">@review.Comment</p>
+                        @if (review.PhotoUrls.Count > 0)
+                        {
+                            <div class="nexo-photo-grid">
+                                @foreach (var url in review.PhotoUrls)
+                                {
+                                    <img src="@url" alt="Fotografía del trabajo incluida en la reseña" loading="lazy" />
+                                }
+                            </div>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true && !review.IsMine)
+                        {
+                            <details class="nexo-disclosure">
+                                <summary>Reportar reseña</summary>
+                                <form asp-controller="Reputation" asp-action="Report" method="post" class="nexo-form" novalidate>
+                                    <input type="hidden" name="reviewId" value="@review.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                    <div class="nexo-field">
+                                        <label for="report-reason-@review.Id">Motivo del reporte</label>
+                                        <textarea id="report-reason-@review.Id" name="reason" rows="2" maxlength="300" required></textarea>
+                                    </div>
+                                    <button type="submit" class="nexo-button nexo-button-secondary">Enviar reporte</button>
+                                </form>
+                            </details>
+                        }
+                    </article>
                 }
             </div>
-            @if (!review.IsMine)
-            {
-                <form asp-controller="Reputation" asp-action="Report" method="post" class="d-flex gap-2 mt-2">
-    <input type="hidden" name="reviewId" value="@review.Id" />
-    <input type="hidden" name="returnUrl" value="@(Context.Request.Path)" />
-    <input name="reason" class="form-control form-control-sm" maxlength="300" required placeholder="¿Por qué es ofensiva o falsa?" aria-label="Motivo del reporte" />
-    <button type="submit" class="btn btn-outline-danger btn-sm">Reportar</button>
-</form>
-            }
-        </div>
-    </article>
-}
+        }
+    </section>
+</section>

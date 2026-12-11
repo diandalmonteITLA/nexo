@@ -65,7 +65,7 @@ namespace Core.Application.Services
                 return CreateError("La ubicación o sector debe tener entre 3 y 150 caracteres.");
             }
 
-            if (dto.Specialty == Specialty.None)
+            if (dto.Specialty == Specialty.None || !Enum.IsDefined(dto.Specialty))
             {
                 return CreateError("Debe seleccionar la categoría del servicio.");
             }
@@ -82,6 +82,11 @@ namespace Core.Application.Services
                 if (profile == null || !profile.IsActive)
                 {
                     return CreateError("Uno de los profesionales seleccionados ya no está disponible.");
+                }
+
+                if (profile.Specialty != dto.Specialty)
+                {
+                    return CreateError("Selecciona únicamente profesionales de la categoría del servicio.");
                 }
 
                 profiles.Add(profile);

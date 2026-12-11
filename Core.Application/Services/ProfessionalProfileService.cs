@@ -32,7 +32,7 @@ namespace Core.Application.Services
             if (user == null)
             {
                 response.HasError = true;
-                response.Error = "User account not found.";
+                response.Error = "No encontramos la cuenta asociada a este perfil.";
                 return response;
             }
 
@@ -75,7 +75,7 @@ namespace Core.Application.Services
             if (dto.Description != null && dto.Description.Length > 1024)
             {
                 response.HasError = true;
-                response.Error = "Description cannot exceed 1024 characters.";
+                response.Error = "La descripción no puede superar los 1024 caracteres.";
                 return response;
             }
 

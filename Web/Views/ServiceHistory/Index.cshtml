@@ -1,0 +1,95 @@
+@model Web.ViewModels.ServiceHistoryViewModel
+@{
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Historial de servicios";
+    ViewData["NexoServiceList"] = !Model.IsProfessional;
+    var hasFilters = Model.Status.HasValue || Model.Category.HasValue || Model.DateFrom.HasValue || Model.DateTo.HasValue;
+}
+
+<section class="nexo-work-panel nexo-flow" aria-labelledby="history-title">
+    <header class="nexo-page-heading nexo-service-heading">
+        <h1 id="history-title">Historial de servicios</h1>
+        <a asp-controller="@(Model.IsProfessional ? "ProfessionalRequest" : "ServiceRequest")" asp-action="Index"
+           class="nexo-button nexo-button-secondary">Volver a solicitudes</a>
+    </header>
+
+    <form asp-action="Index" method="get" class="nexo-form nexo-filter-panel" role="search" aria-label="Filtrar historial">
+        <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
+        <div class="nexo-field-row">
+            <div class="nexo-field">
+                <label asp-for="Status">Estado</label>
+                <select asp-for="Status" aria-describedby="history-status-error">
+                    <option value="">Completadas y canceladas</option>
+                    <option value="@ServiceRequestStatus.Completed">Completadas</option>
+                    <option value="@ServiceRequestStatus.Cancelled">Canceladas</option>
+                </select>
+                <span asp-validation-for="Status" id="history-status-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="Category">Categoría</label>
+                <select asp-for="Category" aria-describedby="history-category-error">
+                    <option value="">Todas las categorías</option>
+                    @foreach (var category in Enum.GetValues<Specialty>().Where(value => value != Specialty.None))
+                    {
+                        <option value="@category">@category.GetDisplayName()</option>
+                    }
+                </select>
+                <span asp-validation-for="Category" id="history-category-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="DateFrom">Desde</label>
+                <input asp-for="DateFrom" type="date" aria-describedby="history-date-from-error" />
+                <span asp-validation-for="DateFrom" id="history-date-from-error" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="DateTo">Hasta</label>
+                <input asp-for="DateTo" type="date" aria-describedby="history-date-to-error" />
+                <span asp-validation-for="DateTo" id="history-date-to-error" class="nexo-field-error"></span>
+            </div>
+        </div>
+        <div class="nexo-inline-actions">
+            <button type="submit" class="nexo-button nexo-button-primary">Aplicar filtros</button>
+            @if (hasFilters || !ViewData.ModelState.IsValid)
+            {
+                <a asp-action="Index" class="nexo-button nexo-button-secondary">Limpiar filtros</a>
+            }
+        </div>
+    </form>
+
+    @if (ViewData.ModelState.IsValid && Model.Requests.Count == 0)
+    {
+        <section class="nexo-page-section">
+            <h2>@(hasFilters ? "No hay servicios que coincidan" : "Aún no tienes servicios en el historial")</h2>
+            <p class="nexo-subtle">@(hasFilters ? "Prueba con otro estado, categoría o rango de fechas." : "Los servicios aparecerán aquí cuando estén completados o cancelados.")</p>
+        </section>
+    }
+    else if (Model.Requests.Count > 0)
+    {
+        <div class="nexo-service-list">
+            @foreach (var request in Model.Requests)
+            {
+                var specialty = Enum.TryParse<Specialty>(request.ProfessionalSpecialty, out var value)
+                    ? value.GetDisplayName()
+                    : request.ProfessionalSpecialty;
+                <article class="nexo-service" aria-labelledby="history-request-@request.Id">
+                    <div class="nexo-service-heading">
+                        <h2 id="history-request-@request.Id">@specialty</h2>
+                        <partial name="_ServiceRequestStatusBadge" model="request.Status" />
+                    </div>
+                    <p class="nexo-service-description">@request.Description</p>
+                    <dl class="nexo-service-details">
+                        <div><dt>Fecha programada</dt><dd>@request.ScheduledDate.ToString("dd/MM/yyyy") · @request.ScheduledTime</dd></div>
+                        <div><dt>Dirección</dt><dd>@request.Address</dd></div>
+                        @if (!string.IsNullOrWhiteSpace(request.StatusReason))
+                        {
+                            <div><dt>Motivo</dt><dd>@request.StatusReason</dd></div>
+                        }
+                    </dl>
+                    <a asp-controller="@(Model.IsProfessional ? "ProfessionalRequest" : "ServiceRequest")"
+                       asp-action="@(Model.IsProfessional ? "Detail" : "Details")" asp-route-id="@request.Id"
+                       class="nexo-button nexo-button-secondary nexo-service-action">Ver detalle</a>
+                </article>
+            }
+        </div>
+    }
+</section>

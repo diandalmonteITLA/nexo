@@ -26,9 +26,18 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<List<ServiceRequest>> GetByProfessionalProfileIdAsync(int professionalProfileId)
         {
             return await _context.ServiceRequests
+                .Include(sr => sr.ProfessionalProfile)
                 .Where(sr => sr.ProfessionalProfileId == professionalProfileId)
                 .OrderByDescending(sr => sr.CreatedAt)
                 .ToListAsync();
+        }
+
+        public Task<ServiceRequest?> GetByIdWithHistoryAsync(int id)
+        {
+            return _context.ServiceRequests
+                .Include(request => request.ProfessionalProfile)
+                .Include(request => request.History)
+                .FirstOrDefaultAsync(request => request.Id == id);
         }
     }
 }

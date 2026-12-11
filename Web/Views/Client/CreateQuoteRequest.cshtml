@@ -1,175 +1,94 @@
 @model Core.Application.ViewModels.Quote.CreateQuoteRequestViewModel
-
 @{
+    Layout = "_NexoLayout";
     ViewData["Title"] = "Solicitar cotización";
+    ViewData["NexoQuotePage"] = true;
 }
 
-<div class="container mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="mb-0">Solicitar cotización</h2>
-        <a asp-controller="Client" asp-action="MyQuoteRequests" class="btn btn-outline-secondary btn-sm">
-            Mis solicitudes
-        </a>
-    </div>
+<section class="nexo-work-panel nexo-flow" aria-labelledby="create-quote-title">
+    <header class="nexo-page-heading nexo-service-heading">
+        <h1 id="create-quote-title">Solicitar cotización</h1>
+        <a asp-action="MyQuoteRequests" class="nexo-button nexo-button-secondary">Mis cotizaciones</a>
+    </header>
 
-    <partial name="_StatusMessage" />
+    <partial name="_NexoStatusMessage" />
 
-    @if (Model.Professionals == null || !Model.Professionals.Any())
+    @if (Model.Professionals.Count == 0)
     {
-        <div class="alert alert-warning">
-            No hay profesionales activos disponibles para recibir solicitudes en este momento.
-        </div>
+        <section class="nexo-page-section">
+            <h2>Aún no hay profesionales disponibles</h2>
+            <a asp-action="Index" class="nexo-button nexo-button-secondary">Volver a explorar</a>
+        </section>
     }
+    else
+    {
+        <form asp-action="CreateQuoteRequest" method="post" enctype="multipart/form-data" class="nexo-form">
+            <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
 
-    <form asp-controller="Client" asp-action="CreateQuoteRequest" method="post" enctype="multipart/form-data">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="nexo-field-row">
+                <div class="nexo-field">
+                    <label asp-for="Specialty">Categoría del servicio</label>
+                    <select asp-for="Specialty" asp-items="ViewBag.Specialties" data-quote-category
+                            aria-describedby="quote-specialty-error" required>
+                        <option value="">Selecciona una categoría</option>
+                    </select>
+                    <span asp-validation-for="Specialty" id="quote-specialty-error" class="nexo-field-error"></span>
+                </div>
 
-        <div class="card mb-3">
-            <div class="card-header">
-                <strong>1.</strong> Profesionales que recibiran la solicitud
+                <div class="nexo-field">
+                    <label asp-for="Location">Sector o municipio</label>
+                    <input asp-for="Location" maxlength="150" aria-describedby="quote-location-error" required />
+                    <span asp-validation-for="Location" id="quote-location-error" class="nexo-field-error"></span>
+                </div>
             </div>
-            <div class="card-body">
-                @if (Model.Professionals != null && Model.Professionals.Any())
-                {
-                    <p class="text-muted small mb-2">
-                        Puedes seleccionar uno o varios profesionales para comparar sus cotizaciones.
-                    </p>
 
+            <fieldset class="nexo-role" aria-describedby="quote-recipient-help quote-recipient-error">
+                <legend>¿A quién quieres pedir la cotización?</legend>
+                <p class="nexo-field-hint" id="quote-recipient-help" role="status">Selecciona uno o más profesionales de la categoría elegida.</p>
+                <div class="nexo-recipient-list">
                     @foreach (var professional in Model.Professionals)
                     {
-                        <div class="form-check mb-2">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   name="SelectedProfessionalIds"
-                                   value="@professional.Id"
-                                   id="professional_@professional.Id"
-                                   checked="@professional.IsSelected" />
-                            <label class="form-check-label" for="professional_@professional.Id">
+                        <label class="nexo-role-option" data-quote-specialty="@((int)professional.Specialty)">
+                            <input type="checkbox" name="SelectedProfessionalIds" value="@professional.Id" checked="@professional.IsSelected" />
+                            <span>
                                 <strong>@professional.FullName</strong>
-                                — @professional.Specialty.GetDisplayName()
-                                <span class="text-muted">(@professional.Location)</span>
-                            </label>
-                        </div>
+                                <small>@professional.Specialty.GetDisplayName() · @professional.Location</small>
+                            </span>
+                        </label>
                     }
-                }
-                else
-                {
-                    <p class="text-muted mb-0">No hay profesionales disponibles.</p>
-                }
-
-                <span asp-validation-for="SelectedProfessionalIds" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="card mb-3">
-            <div class="card-header">
-                <strong>2.</strong> Detalles del servicio
-            </div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <label asp-for="Specialty" class="form-label"></label>
-                    <select asp-for="Specialty" asp-items="ViewBag.Specialties" class="form-select">
-                        <option value="">-- Seleccione una categoría --</option>
-                    </select>
-                    <span asp-validation-for="Specialty" class="text-danger"></span>
                 </div>
+                <span asp-validation-for="SelectedProfessionalIds" id="quote-recipient-error" class="nexo-field-error"></span>
+            </fieldset>
 
-                <div class="mb-3">
-                    <label asp-for="Location" class="form-label"></label>
-                    <input asp-for="Location" class="form-control" placeholder="Ej: Los Mina, Santo Domingo Este" />
-                    <span asp-validation-for="Location" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Description" class="form-label"></label>
-                    <textarea asp-for="Description"
-                              id="descriptionInput"
-                              class="form-control"
-                              rows="5"
-                              maxlength="1024"></textarea>
-                    <div class="form-text">
-                        <span id="descriptionCount">0</span> / 1024 caracteres (mínimo 20).
-                    </div>
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                </div>
+            <div class="nexo-field">
+                <label asp-for="Description">¿Qué trabajo necesitas?</label>
+                <textarea asp-for="Description" rows="4" maxlength="1024" data-character-count="quote-description-count"
+                          aria-describedby="quote-description-help quote-description-count quote-description-error" required></textarea>
+                <small id="quote-description-help" class="nexo-field-hint">Describe el trabajo con al menos 20 caracteres.</small>
+                <small id="quote-description-count" class="nexo-field-hint"></small>
+                <span asp-validation-for="Description" id="quote-description-error" class="nexo-field-error"></span>
             </div>
-        </div>
 
-        <div class="card mb-3">
-            <div class="card-header">
-                <strong>3.</strong> Fotografías de referencia (opcional, máximo 3)
+            <div class="nexo-field">
+                <label for="quote-photos-input">Fotos de referencia (opcional)</label>
+                <input type="file" name="images" id="quote-photos-input" accept="image/jpeg,image/png,image/webp" multiple
+                       data-photo-preview="quote-photos" data-photo-limit="3" data-photo-error="quote-file-error"
+                       aria-describedby="quote-photo-help quote-file-error" />
+                <small id="quote-photo-help" class="nexo-field-hint">Hasta 3 fotos JPG, PNG o WebP, de 5 MB cada una.</small>
+                <p id="quote-file-error" class="nexo-field-error" role="alert" hidden></p>
+                <div id="quote-photos" class="nexo-photo-grid"></div>
             </div>
-            <div class="card-body">
-                <input type="file"
-                       name="images"
-                       id="imagesInput"
-                       class="form-control"
-                       accept=".jpg,.jpeg,.png,.webp"
-                       multiple />
-                <div class="form-text">JPG, JPEG, PNG o WEBP. Máximo 5 MB por fotografía.</div>
-                <div id="imagePreview" class="d-flex flex-wrap gap-2 mt-3"></div>
-            </div>
-        </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary" disabled="@(Model.Professionals == null || !Model.Professionals.Any())">
-                Enviar solicitud
-            </button>
-            <a asp-controller="Client" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-        </div>
-    </form>
-</div>
+            <div class="nexo-page-actions">
+                <a asp-action="Index" class="nexo-button nexo-button-secondary">Cancelar</a>
+                <button type="submit" class="nexo-button nexo-button-primary">Enviar solicitud</button>
+            </div>
+        </form>
+    }
+</section>
 
 @section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        (function () {
-            const MAX_IMAGES = 3;
-            const description = document.getElementById('descriptionInput');
-            const descriptionCount = document.getElementById('descriptionCount');
-            const imagesInput = document.getElementById('imagesInput');
-            const imagePreview = document.getElementById('imagePreview');
-
-            const updateDescriptionCount = () => {
-                if (description && descriptionCount) {
-                    descriptionCount.textContent = description.value.length;
-                }
-            };
-
-            if (description) {
-                description.addEventListener('input', updateDescriptionCount);
-                updateDescriptionCount();
-            }
-
-            const clearPreview = () => {
-                if (imagePreview) {
-                    imagePreview.innerHTML = '';
-                }
-            };
-
-            if (imagesInput) {
-                imagesInput.addEventListener('change', function () {
-                    clearPreview();
-
-                    if (imagesInput.files.length > MAX_IMAGES) {
-                        alert('Puede adjuntar un máximo de ' + MAX_IMAGES + ' fotografías.');
-                        imagesInput.value = '';
-                        return;
-                    }
-
-                    Array.from(imagesInput.files).forEach(function (file) {
-                        const image = document.createElement('img');
-                        image.src = URL.createObjectURL(file);
-                        image.className = 'img-thumbnail';
-                        image.style.maxHeight = '110px';
-                        image.alt = file.name;
-                        image.addEventListener('load', function () {
-                            URL.revokeObjectURL(image.src);
-                        });
-                        imagePreview.appendChild(image);
-                    });
-                });
-            }
-        })();
-    </script>
+    <script src="~/js/nexo-form.js" asp-append-version="true"></script>
 }

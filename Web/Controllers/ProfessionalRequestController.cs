@@ -39,7 +39,11 @@ namespace Web.Controllers
 
             if (dateFrom.HasValue && dateTo.HasValue && dateFrom.Value.Date > dateTo.Value.Date)
             {
-                ModelState.AddModelError(string.Empty, "La fecha \"desde\" no puede ser posterior a la fecha \"hasta\".");
+                ModelState.AddModelError(string.Empty, "La fecha inicial debe ser igual o anterior a la fecha final.");
+            }
+
+            if (!ModelState.IsValid)
+            {
                 return View(vm);
             }
 

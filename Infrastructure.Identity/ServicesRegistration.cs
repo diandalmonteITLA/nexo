@@ -33,6 +33,7 @@ namespace Infrastructure.Identity
 
 
             services.AddIdentityCore<AppUser>()
+                .AddErrorDescriber<SpanishIdentityErrorDescriber>()
                 .AddRoles<IdentityRole>()
                 .AddSignInManager()
                 .AddEntityFrameworkStores<IdentityContext>()

@@ -11,20 +11,11 @@
             ? value.GetDisplayName()
             : service.ProfessionalSpecialty;
         var title = isClientList ? specialty : $"Solicitud #{service.Id}";
-        var status = service.Status switch
-        {
-            ServiceRequestStatus.Pending => "Pendiente",
-            ServiceRequestStatus.Accepted => "Aceptada",
-            ServiceRequestStatus.Rejected => "Rechazada",
-            ServiceRequestStatus.Completed => "Completada",
-            ServiceRequestStatus.Cancelled => "Cancelada",
-            _ => "Estado sin determinar"
-        };
 
         <article class="nexo-service" aria-labelledby="service-@service.Id">
             <div class="nexo-service-heading">
                 <h2 id="service-@service.Id">@title</h2>
-                <p class="nexo-service-status">@status</p>
+                <p class="nexo-service-status">@service.Status.ToSpanishText()</p>
             </div>
             <p class="nexo-service-description">@service.Description</p>
             <dl class="nexo-service-details">

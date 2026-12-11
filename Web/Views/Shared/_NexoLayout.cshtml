@@ -6,6 +6,7 @@
     var signedIn = isClient || isProfessional;
     var homeController = isProfessional ? "Professional" : isClient ? "Client" : "Login";
     var listingServices = ViewData["NexoServiceList"] is true;
+    var viewingQuotes = ViewData["NexoQuotePage"] is true;
     ViewContext.ActionDescriptor.RouteValues.TryGetValue("action", out var currentAction);
 }
 <!DOCTYPE html>
@@ -37,7 +38,7 @@
     @if (isProfessional)
     {
         <nav class="nexo-nav" aria-label="Navegación profesional">
-            <div class="nexo-wrap nexo-nav-inner nexo-nav-professional">
+            <div class="nexo-wrap nexo-nav-inner">
                 <a asp-controller="Professional" asp-action="Index" aria-current="@(currentAction == "Index" ? "page" : null)">Inicio</a>
                 <a asp-controller="Professional" asp-action="ServiceRequests" aria-current="@(currentAction == "ServiceRequests" ? "page" : null)">Solicitudes</a>
                 <a asp-controller="Professional" asp-action="Profile" aria-current="@(currentAction == "Profile" ? "page" : null)">Mi perfil</a>
@@ -50,6 +51,7 @@
             <div class="nexo-wrap nexo-nav-inner">
                 <a asp-controller="Client" asp-action="Index" aria-current="@(exploring ? "page" : null)">Inicio</a>
                 <a asp-controller="ServiceRequest" asp-action="Index" aria-current="@(listingServices ? "page" : null)">Mis servicios</a>
+                <a asp-controller="Client" asp-action="MyQuoteRequests" aria-current="@(viewingQuotes ? "page" : null)">Cotizaciones</a>
             </div>
         </nav>
     }

@@ -1,191 +1,106 @@
 @model Core.Application.ViewModels.Quote.QuoteRequestDetailsViewModel
-
 @{
-    ViewData["Title"] = "Solicitud de cotización";
-    var orderedItems = Model.Items
-        .OrderByDescending(item => item.Quote != null)
-        .ThenBy(item => item.ProfessionalName)
-        .ToList();
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Detalle de cotización";
+    ViewData["NexoQuotePage"] = true;
+
+    var items = Model.Items.OrderByDescending(item => item.Quote is not null).ThenBy(item => item.ProfessionalName);
+    var acceptedProfessional = Model.Items.FirstOrDefault(item => item.Quote?.Status == QuoteStatus.Accepted);
 }
 
-<div class="container mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="mb-0">Solicitud #@Model.Id</h2>
-        <a asp-controller="Client" asp-action="MyQuoteRequests" class="btn btn-outline-secondary btn-sm">
-            Volver a mis solicitudes
-        </a>
-    </div>
+<section class="nexo-work-panel nexo-flow" aria-labelledby="quote-detail-title">
+    <header class="nexo-page-heading nexo-service-heading">
+        <h1 id="quote-detail-title">Detalle de cotización</h1>
+        <a asp-action="MyQuoteRequests" class="nexo-button nexo-button-secondary">Mis cotizaciones</a>
+    </header>
 
-    <partial name="_StatusMessage" />
+    <partial name="_NexoStatusMessage" />
 
     @if (Model.HasAcceptedQuote)
     {
-        <div class="alert alert-success">
-            <h5 class="alert-heading">Cotización aceptada</h5>
-            <p class="mb-1">
+        <section class="nexo-service" aria-labelledby="accepted-quote-title">
+            <h2 id="accepted-quote-title">Propuesta elegida</h2>
+            <p>
                 <strong>@Model.AcceptedProfessionalName</strong>
-                @if (Model.AcceptedAmount.HasValue)
+                @if (Model.AcceptedAmount is decimal amount)
                 {
-                    <span> — RD$ @Model.AcceptedAmount.Value.ToString("N2")</span>
+                    <span>· RD$ @amount.ToString("N2")</span>
                 }
             </p>
-            <p class="mb-2">
-                Siguiente paso: agendar el servicio o continuar la coordinación por el chat interno.
-            </p>
-            <button type="button"
-                    class="btn btn-sm btn-success"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#nextStepInfo">
-                Agendar / Coordinar
-            </button>
-            <div class="collapse mt-2" id="nextStepInfo">
-                <div class="border rounded bg-white p-2">
-                    La agenda del servicio (HU10/HU11) y el chat interno (HU08) se conectarán en la siguiente
-                    iteración. La cotización aceptada ya quedó registrada correctamente.
-                </div>
-            </div>
-        </div>
-    }
-
-    <div class="card mb-3">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span>Detalles de la solicitud</span>
-            <span class="badge @Model.Status.ToBadgeClass()">@Model.Status.ToSpanishText()</span>
-        </div>
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Categoría</dt>
-                <dd class="col-sm-9">@Model.Specialty.GetDisplayName()</dd>
-
-                <dt class="col-sm-3">Ubicación / sector</dt>
-                <dd class="col-sm-9">@Model.Location</dd>
-
-                <dt class="col-sm-3">Fecha</dt>
-                <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</dd>
-
-                <dt class="col-sm-3">Descripción</dt>
-                <dd class="col-sm-9" style="white-space: pre-line;">@Model.Description</dd>
-            </dl>
-
-            @if (Model.Images.Any())
+            @if (acceptedProfessional is not null)
             {
-                <hr />
-                <p class="mb-2 fw-semibold">Fotografías de referencia</p>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var image in Model.Images)
-                    {
-                        <a href="@image.FilePath" target="_blank" rel="noopener">
-                            <img src="@image.FilePath"
-                                 alt="@image.OriginalFileName"
-                                 class="img-thumbnail"
-                                 style="max-height: 120px;" />
-                        </a>
-                    }
-                </div>
+                <a asp-controller="ServiceRequest" asp-action="Create" asp-route-professionalId="@acceptedProfessional.ProfessionalProfileId"
+                   class="nexo-button nexo-button-primary nexo-service-action">Agendar servicio</a>
             }
-        </div>
-    </div>
-
-    <h4 class="mb-2">Cotizaciones recibidas</h4>
-
-    @if (!orderedItems.Any())
-    {
-        <div class="alert alert-secondary">No hay profesionales asociados a esta solicitud.</div>
+        </section>
     }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Profesional</th>
-                        <th>Estado</th>
-                        <th>Monto estimado</th>
-                        <th>Tiempo estimado</th>
-                        <th>Comentarios</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in orderedItems)
-                    {
-                        <tr>
-                            <td>
-                                <strong>@item.ProfessionalName</strong><br />
-                                <span class="text-muted small">@item.Specialty.GetDisplayName()</span>
+
+    <section class="nexo-service" aria-labelledby="quote-request-title">
+        <div class="nexo-service-heading">
+            <h2 id="quote-request-title">Solicitud #@Model.Id</h2>
+            <p class="nexo-service-status">@Model.Status.ToSpanishText()</p>
+        </div>
+        <dl class="nexo-service-details">
+            <div><dt>Categoría</dt><dd>@Model.Specialty.GetDisplayName()</dd></div>
+            <div><dt>Sector</dt><dd>@Model.Location</dd></div>
+            <div><dt>Fecha de solicitud</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy · HH:mm")</dd></div>
+        </dl>
+        <p class="nexo-service-description">@Model.Description</p>
+        <partial name="_NexoQuotePhotos" model="Model.Images" />
+    </section>
+
+    <section class="nexo-page-section" aria-labelledby="quote-proposals-title">
+        <h2 id="quote-proposals-title">Propuestas de los profesionales</h2>
+        @if (Model.Items.Count == 0)
+        {
+            <p class="nexo-subtle">Esta solicitud no tiene profesionales asociados.</p>
+        }
+        else
+        {
+            <div class="nexo-service-list">
+                @foreach (var item in items)
+                {
+                    <article class="nexo-service" aria-labelledby="quote-recipient-@item.RecipientId">
+                        <div class="nexo-service-heading">
+                            <h3 id="quote-recipient-@item.RecipientId">@item.ProfessionalName</h3>
+                            <p class="nexo-service-status">@(item.Quote?.Status.ToSpanishText() ?? item.RecipientStatus.ToSpanishText())</p>
+                        </div>
+                        <p class="nexo-subtle">@item.Specialty.GetDisplayName()</p>
+                        @if (item.Quote is { } proposal)
+                        {
+                            <dl class="nexo-service-details">
+                                <div><dt>Monto estimado</dt><dd>RD$ @proposal.Amount.ToString("N2")</dd></div>
+                                <div><dt>Tiempo estimado</dt><dd>@proposal.EstimatedDuration</dd></div>
                                 @if (!string.IsNullOrWhiteSpace(item.ProfessionalPhone))
                                 {
-                                    <br />
-                                    <span class="text-muted small">Tel: @item.ProfessionalPhone</span>
+                                    <div><dt>Teléfono</dt><dd>@item.ProfessionalPhone</dd></div>
                                 }
-                            </td>
-                            <td>
-                                <span class="badge @item.RecipientStatus.ToBadgeClass()">
-                                    @item.RecipientStatus.ToSpanishText()
-                                </span>
-                                @if (item.Quote != null)
-                                {
-                                    <br />
-                                    <span class="badge mt-1 @item.Quote.Status.ToBadgeClass()">
-                                        Cotización: @item.Quote.Status.ToSpanishText()
-                                    </span>
-                                }
-                            </td>
-                            <td class="text-nowrap">
-                                @if (item.Quote != null)
-                                {
-                                    <strong>RD$ @item.Quote.Amount.ToString("N2")</strong>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">Pendiente</span>
-                                }
-                            </td>
-                            <td>
-                                @if (item.Quote != null)
-                                {
-                                    @item.Quote.EstimatedDuration
-                                }
-                                else
-                                {
-                                    <span class="text-muted">—</span>
-                                }
-                            </td>
-                            <td style="max-width: 260px;">
-                                @if (item.Quote != null && !string.IsNullOrWhiteSpace(item.Quote.Comments))
-                                {
-                                    <span style="white-space: pre-line;">@item.Quote.Comments</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">—</span>
-                                }
-                            </td>
-                            <td class="text-nowrap">
-                                @if (item.CanDecide && item.Quote != null)
-                                {
-                                    <form asp-controller="Client" asp-action="AcceptQuote" method="post" class="d-inline">
-                                        <input type="hidden" name="quoteId" value="@item.Quote.Id" />
-                                        <button type="submit" class="btn btn-sm btn-success">Aceptar</button>
+                            </dl>
+                            @if (!string.IsNullOrWhiteSpace(proposal.Comments))
+                            {
+                                <p class="nexo-service-description">@proposal.Comments</p>
+                            }
+                            @if (item.CanDecide)
+                            {
+                                <div class="nexo-page-actions">
+                                    <form asp-action="RejectQuote" method="post">
+                                        <input type="hidden" name="quoteId" value="@proposal.Id" />
+                                        <button type="submit" class="nexo-button nexo-button-danger" aria-label="Rechazar la cotización de @item.ProfessionalName">Rechazar</button>
                                     </form>
-                                    <form asp-controller="Client" asp-action="RejectQuote" method="post" class="d-inline ms-1">
-                                        <input type="hidden" name="quoteId" value="@item.Quote.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar</button>
+                                    <form asp-action="AcceptQuote" method="post">
+                                        <input type="hidden" name="quoteId" value="@proposal.Id" />
+                                        <button type="submit" class="nexo-button nexo-button-primary" aria-label="Aceptar la cotización de @item.ProfessionalName">Aceptar</button>
                                     </form>
-                                }
-                                else if (item.Quote == null)
-                                {
-                                    <span class="text-muted small">Esperando respuesta</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">Sin acciones</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</div>
+                                </div>
+                            }
+                        }
+                        else if (!string.IsNullOrWhiteSpace(item.ProfessionalPhone))
+                        {
+                            <p class="nexo-subtle">Teléfono · @item.ProfessionalPhone</p>
+                        }
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</section>

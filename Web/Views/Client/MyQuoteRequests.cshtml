@@ -1,75 +1,49 @@
 @model List<Core.Application.DTOs.Quote.QuoteRequestSummaryDto>
-
 @{
-    ViewData["Title"] = "Mis solicitudes de cotización";
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Mis cotizaciones";
+    ViewData["NexoQuotePage"] = true;
 }
 
-<div class="container mt-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="mb-0">Mis solicitudes de cotización</h2>
-        <a asp-controller="Client" asp-action="CreateQuoteRequest" class="btn btn-primary">
-            Nueva solicitud
-        </a>
-    </div>
+<section class="nexo-work-panel nexo-flow" aria-labelledby="quote-list-title">
+    <header class="nexo-page-heading nexo-service-heading">
+        <h1 id="quote-list-title">Mis cotizaciones</h1>
+        <a asp-action="CreateQuoteRequest" class="nexo-button nexo-button-primary">Solicitar cotización</a>
+    </header>
 
-    <partial name="_StatusMessage" />
+    <partial name="_NexoStatusMessage" />
 
-    @if (Model == null || !Model.Any())
+    @if (Model.Count == 0)
     {
-        <div class="alert alert-secondary">
-            Todavía no has solicitado cotizaciones.
-            <a asp-controller="Client" asp-action="Index">Ver profesionales disponibles</a>.
-        </div>
+        <section class="nexo-page-section">
+            <h2>Aún no tienes solicitudes de cotización</h2>
+            <p>Cuando un profesional te responda, podrás ver aquí su propuesta.</p>
+        </section>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Categoría</th>
-                        <th>Ubicación</th>
-                        <th>Descripción</th>
-                        <th class="text-center">Profesionales</th>
-                        <th class="text-center">Cotizaciones</th>
-                        <th>Monto</th>
-                        <th>Estado</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var request in Model)
-                    {
-                        <tr>
-                            <td class="text-nowrap">@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
-                            <td>@request.Specialty.GetDisplayName()</td>
-                            <td>@request.Location</td>
-                            <td style="max-width: 320px;">
-                                @(request.Description.Length > 120
-                                    ? request.Description.Substring(0, 120).TrimEnd() + "..."
-                                    : request.Description)
-                            </td>
-                            <td class="text-center">@request.RecipientCount</td>
-                            <td class="text-center">@request.QuoteCount</td>
-                            <td class="text-nowrap">
-                                @(request.LowestQuote.HasValue ? $"RD$ {request.LowestQuote.Value:N2}" : "—")
-                            </td>
-                            <td>
-                                <span class="badge @request.Status.ToBadgeClass()">@request.Status.ToSpanishText()</span>
-                            </td>
-                            <td class="text-nowrap">
-                                <a asp-controller="Client"
-                                   asp-action="QuoteRequestDetails"
-                                   asp-route-id="@request.Id"
-                                   class="btn btn-sm btn-outline-primary">
-                                    Ver y comparar
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="nexo-service-list">
+            @foreach (var request in Model)
+            {
+                <article class="nexo-service" aria-labelledby="quote-@request.Id">
+                    <div class="nexo-service-heading">
+                        <h2 id="quote-@request.Id">@request.Specialty.GetDisplayName()</h2>
+                        <p class="nexo-service-status">@request.Status.ToSpanishText()</p>
+                    </div>
+                    <p class="nexo-service-description">@(request.Description.Length > 120 ? request.Description[..120].TrimEnd() + "…" : request.Description)</p>
+                    <dl class="nexo-service-details">
+                        <div><dt>Sector</dt><dd>@request.Location</dd></div>
+                        <div><dt>Fecha de solicitud</dt><dd>@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</dd></div>
+                        <div><dt>Profesionales contactados</dt><dd>@request.RecipientCount</dd></div>
+                        <div><dt>Cotizaciones recibidas</dt><dd>@request.QuoteCount</dd></div>
+                        @if (request.LowestQuote is decimal amount)
+                        {
+                            <div><dt>Menor monto</dt><dd>RD$ @amount.ToString("N2")</dd></div>
+                        }
+                    </dl>
+                    <a asp-action="QuoteRequestDetails" asp-route-id="@request.Id" class="nexo-button nexo-button-secondary nexo-service-action">Ver solicitud</a>
+                </article>
+            }
         </div>
     }
-</div>
+</section>

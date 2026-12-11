@@ -1,0 +1,21 @@
+@model Core.Application.DTOs.Review.ServiceReviewDto
+
+<div class="nexo-form">
+    <p class="nexo-score">
+        <span aria-hidden="true">@(new string('★', Math.Clamp(Model.Rating, 0, 5)))</span>
+        <strong>@Model.Rating de 5 estrellas</strong>
+    </p>
+    @if (!string.IsNullOrWhiteSpace(Model.Comment))
+    {
+        <p class="nexo-service-description">@Model.Comment</p>
+    }
+    @if (Model.PhotoUrls.Count > 0)
+    {
+        <div class="nexo-photo-grid">
+            @foreach (var url in Model.PhotoUrls)
+            {
+                <img src="@url" alt="Fotografía adjunta a la reseña" loading="lazy" />
+            }
+        </div>
+    }
+</div>

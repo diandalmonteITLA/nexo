@@ -26,6 +26,7 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<List<ServiceRequest>> GetByProfessionalProfileIdAsync(int professionalProfileId)
         {
             return await _context.ServiceRequests
+                .Include(sr => sr.ProfessionalProfile)
                 .Where(sr => sr.ProfessionalProfileId == professionalProfileId)
                 .OrderByDescending(sr => sr.CreatedAt)
                 .ToListAsync();

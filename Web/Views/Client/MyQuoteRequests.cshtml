@@ -28,7 +28,7 @@
                 <article class="nexo-service" aria-labelledby="quote-@request.Id">
                     <div class="nexo-service-heading">
                         <h2 id="quote-@request.Id">@request.Specialty.GetDisplayName()</h2>
-                        <p class="nexo-service-status">@request.Status.ToSpanishText()</p>
+                        <span class="nexo-service-status" data-status="@request.Status">@request.Status.ToSpanishText()</span>
                     </div>
                     <p class="nexo-service-description">@(request.Description.Length > 120 ? request.Description[..120].TrimEnd() + "…" : request.Description)</p>
                     <dl class="nexo-service-details">

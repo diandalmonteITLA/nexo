@@ -25,28 +25,11 @@
         <form asp-action="CreateQuoteRequest" method="post" enctype="multipart/form-data" class="nexo-form">
             <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
 
-            <fieldset class="nexo-role" aria-describedby="quote-recipient-help quote-recipient-error">
-                <legend>¿A quién quieres pedir la cotización?</legend>
-                <p class="nexo-field-hint" id="quote-recipient-help">Selecciona uno o más profesionales para comparar sus propuestas.</p>
-                <div class="nexo-recipient-list">
-                    @foreach (var professional in Model.Professionals)
-                    {
-                        <label class="nexo-role-option">
-                            <input type="checkbox" name="SelectedProfessionalIds" value="@professional.Id" checked="@professional.IsSelected" />
-                            <span>
-                                <strong>@professional.FullName</strong>
-                                <small>@professional.Specialty.GetDisplayName() · @professional.Location</small>
-                            </span>
-                        </label>
-                    }
-                </div>
-                <span asp-validation-for="SelectedProfessionalIds" id="quote-recipient-error" class="nexo-field-error"></span>
-            </fieldset>
-
             <div class="nexo-field-row">
                 <div class="nexo-field">
                     <label asp-for="Specialty">Categoría del servicio</label>
-                    <select asp-for="Specialty" asp-items="ViewBag.Specialties" aria-describedby="quote-specialty-error" required>
+                    <select asp-for="Specialty" asp-items="ViewBag.Specialties" data-quote-category
+                            aria-describedby="quote-specialty-error" required>
                         <option value="">Selecciona una categoría</option>
                     </select>
                     <span asp-validation-for="Specialty" id="quote-specialty-error" class="nexo-field-error"></span>
@@ -58,6 +41,24 @@
                     <span asp-validation-for="Location" id="quote-location-error" class="nexo-field-error"></span>
                 </div>
             </div>
+
+            <fieldset class="nexo-role" aria-describedby="quote-recipient-help quote-recipient-error">
+                <legend>¿A quién quieres pedir la cotización?</legend>
+                <p class="nexo-field-hint" id="quote-recipient-help" role="status">Selecciona uno o más profesionales de la categoría elegida.</p>
+                <div class="nexo-recipient-list">
+                    @foreach (var professional in Model.Professionals)
+                    {
+                        <label class="nexo-role-option" data-quote-specialty="@((int)professional.Specialty)">
+                            <input type="checkbox" name="SelectedProfessionalIds" value="@professional.Id" checked="@professional.IsSelected" />
+                            <span>
+                                <strong>@professional.FullName</strong>
+                                <small>@professional.Specialty.GetDisplayName() · @professional.Location</small>
+                            </span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="SelectedProfessionalIds" id="quote-recipient-error" class="nexo-field-error"></span>
+            </fieldset>
 
             <div class="nexo-field">
                 <label asp-for="Description">¿Qué trabajo necesitas?</label>

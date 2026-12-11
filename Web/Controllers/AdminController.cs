@@ -21,12 +21,20 @@ namespace Web.Controllers
         public async Task<IActionResult> Reviews() => View(await _reputation.GetForModerationAsync());
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Moderate(int reviewId, ModerationAction moderation)
+        public async Task<IActionResult> Moderate(int reviewId, ModerationAction? moderation)
         {
-            if (!Enum.IsDefined(moderation)) return BadRequest();
+            if (!ModelState.IsValid || moderation is not { } action || !Enum.IsDefined(action))
+            {
+                TempData["ErrorMessage"] = "Selecciona una acción válida para esta reseña.";
+                return RedirectToAction(nameof(Reviews));
+            }
 
-            var (found, removed) = await _reputation.ModerateAsync(reviewId, moderation);
-            if (!found) return NotFound();
+            var (found, removed) = await _reputation.ModerateAsync(reviewId, action);
+            if (!found)
+            {
+                TempData["ErrorMessage"] = "Esta reseña ya no está disponible.";
+                return RedirectToAction(nameof(Reviews));
+            }
 
             foreach (var url in removed)
             {

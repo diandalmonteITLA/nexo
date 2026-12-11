@@ -8,7 +8,10 @@
 <section class="nexo-work-panel" aria-labelledby="service-list-title">
     <header class="nexo-page-heading nexo-service-heading">
         <h1 id="service-list-title">Mis servicios</h1>
-        <a asp-action="Create" class="nexo-button nexo-button-primary">Solicitar servicio</a>
+        <div class="nexo-inline-actions">
+            <a asp-controller="ServiceHistory" asp-action="Index" class="nexo-button nexo-button-secondary">Historial</a>
+            <a asp-action="Create" class="nexo-button nexo-button-primary">Solicitar servicio</a>
+        </div>
     </header>
 
     @if (TempData["SuccessMessage"] is string message)

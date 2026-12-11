@@ -38,7 +38,7 @@
     <section class="nexo-service" aria-labelledby="quote-request-title">
         <div class="nexo-service-heading">
             <h2 id="quote-request-title">Solicitud #@Model.Id</h2>
-            <p class="nexo-service-status">@Model.Status.ToSpanishText()</p>
+            <span class="nexo-service-status" data-status="@Model.Status">@Model.Status.ToSpanishText()</span>
         </div>
         <dl class="nexo-service-details">
             <div><dt>Categoría</dt><dd>@Model.Specialty.GetDisplayName()</dd></div>
@@ -63,7 +63,9 @@
                     <article class="nexo-service" aria-labelledby="quote-recipient-@item.RecipientId">
                         <div class="nexo-service-heading">
                             <h3 id="quote-recipient-@item.RecipientId">@item.ProfessionalName</h3>
-                            <p class="nexo-service-status">@(item.Quote?.Status.ToSpanishText() ?? item.RecipientStatus.ToSpanishText())</p>
+                            <span class="nexo-service-status" data-status="@(item.Quote?.Status.ToString() ?? item.RecipientStatus.ToString())">
+                                @(item.Quote?.Status.ToSpanishText() ?? item.RecipientStatus.ToSpanishText())
+                            </span>
                         </div>
                         <p class="nexo-subtle">@item.Specialty.GetDisplayName()</p>
                         @if (item.Quote is { } proposal)

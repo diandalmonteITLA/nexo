@@ -65,6 +65,7 @@ namespace Core.Application.Services
                     ScheduledTime = request.ScheduledTime,
                     Address = request.Address,
                     Status = request.Status,
+                    StatusReason = request.StatusReason,
                     CreatedAt = request.CreatedAt
                 },
                 CanReview = request.Status == ServiceRequestStatus.Completed

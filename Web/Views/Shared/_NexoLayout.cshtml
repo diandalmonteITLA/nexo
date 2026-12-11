@@ -3,11 +3,18 @@
     var exploring = ViewData["NexoExplore"] is true;
     var isClient = User.IsInRole(nameof(Roles.Client));
     var isProfessional = User.IsInRole(nameof(Roles.Professional));
-    var signedIn = isClient || isProfessional;
-    var homeController = isProfessional ? "Professional" : isClient ? "Client" : "Login";
+    var isAdmin = User.IsInRole(nameof(Roles.Admin));
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var homeController = isAdmin ? "Admin" : isProfessional ? "Professional" : isClient ? "Client" : "Login";
+    var homeAction = isAdmin ? "Reviews" : "Index";
     var listingServices = ViewData["NexoServiceList"] is true;
     var viewingQuotes = ViewData["NexoQuotePage"] is true;
     ViewContext.ActionDescriptor.RouteValues.TryGetValue("action", out var currentAction);
+    ViewContext.ActionDescriptor.RouteValues.TryGetValue("controller", out var currentController);
+    var professionalHome = currentController == "Professional" && currentAction == "Index";
+    var professionalRequests = currentController is "ProfessionalRequest" or "ServiceHistory"
+        || (currentController == "Professional" && currentAction == "ServiceRequests");
+    var professionalProfile = currentController == "Professional" && currentAction == "Profile";
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -21,7 +28,7 @@
     <a href="#contenido" class="nexo-skip">Ir al contenido</a>
     <header class="nexo-header">
         <div class="nexo-header-inner nexo-wrap">
-            <a class="nexo-brand" asp-controller="@homeController" asp-action="Index">Nexo</a>
+            <a class="nexo-brand" asp-controller="@homeController" asp-action="@homeAction">Nexo</a>
             @if (signedIn)
             {
                 <form asp-controller="Login" asp-action="Logout" method="post">
@@ -39,9 +46,9 @@
     {
         <nav class="nexo-nav" aria-label="Navegación profesional">
             <div class="nexo-wrap nexo-nav-inner">
-                <a asp-controller="Professional" asp-action="Index" aria-current="@(currentAction == "Index" ? "page" : null)">Inicio</a>
-                <a asp-controller="Professional" asp-action="ServiceRequests" aria-current="@(currentAction == "ServiceRequests" ? "page" : null)">Solicitudes</a>
-                <a asp-controller="Professional" asp-action="Profile" aria-current="@(currentAction == "Profile" ? "page" : null)">Mi perfil</a>
+                <a asp-controller="Professional" asp-action="Index" aria-current="@(professionalHome ? "page" : null)">Inicio</a>
+                <a asp-controller="Professional" asp-action="ServiceRequests" aria-current="@(professionalRequests ? "page" : null)">Solicitudes</a>
+                <a asp-controller="Professional" asp-action="Profile" aria-current="@(professionalProfile ? "page" : null)">Mi perfil</a>
             </div>
         </nav>
     }

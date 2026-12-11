@@ -26,7 +26,7 @@
                 <article class="nexo-service" aria-labelledby="incoming-quote-@request.RecipientId">
                     <div class="nexo-service-heading">
                         <h2 id="incoming-quote-@request.RecipientId">@request.ClientName</h2>
-                        <p class="nexo-service-status">@request.RecipientStatus.ToSpanishText()</p>
+                        <span class="nexo-service-status" data-status="@request.RecipientStatus">@request.RecipientStatus.ToSpanishText()</span>
                     </div>
                     <p class="nexo-subtle">@request.Specialty.GetDisplayName() · @request.Location · @request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</p>
                     <p class="nexo-service-description">@(request.Description.Length > 220 ? request.Description[..220].TrimEnd() + "…" : request.Description)</p>

@@ -82,15 +82,10 @@
                 <p>@(Model.Results.Count == 1 ? "1 profesional encontrado" : $"{Model.Results.Count} profesionales encontrados")</p>
             }
         </div>
-        <div class="nexo-results-actions">
-            @if (hasFilters)
-            {
-                <a asp-controller="Client" asp-action="Index" class="nexo-button nexo-button-outline">Limpiar búsqueda</a>
-            }
-            <a asp-controller="ServiceRequest" asp-action="Create" class="nexo-button nexo-button-outline">Solicitar servicio</a>
-            <a asp-controller="Client" asp-action="CreateQuoteRequest" class="nexo-button nexo-button-outline">Solicitar cotización</a>
-            <a asp-controller="Client" asp-action="MyQuoteRequests" class="nexo-button nexo-button-outline">Mis cotizaciones</a>
-        </div>
+        @if (hasFilters)
+        {
+            <a asp-controller="Client" asp-action="Index" class="nexo-button nexo-button-outline">Limpiar búsqueda</a>
+        }
     </div>
 
     @if (Model.Results.Count == 0)
@@ -144,11 +139,16 @@
                     </dl>
                     <a asp-controller="ServiceRequest" asp-action="Create" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-primary nexo-profile-action" aria-label="Solicitar servicio a @profile.FullName">Solicitar servicio</a>
                     <a asp-controller="Client" asp-action="CreateQuoteRequest" asp-route-professionalId="@profile.Id" class="nexo-button nexo-button-secondary nexo-profile-action" aria-label="Solicitar cotización a @profile.FullName">Solicitar cotización</a>
-                    <a asp-controller="Reputation" asp-action="Professional" asp-route-id="@profile.Id" class="nexo-button nexo-button-secondary nexo-profile-action">Ver reseñas</a>
+                    <a asp-controller="Reputation" asp-action="Professional" asp-route-id="@profile.Id" class="nexo-button nexo-button-secondary nexo-profile-action">Ver perfil</a>
                 </article>
             }
         </div>
     }
+
+    <div class="nexo-inline-actions nexo-results-actions">
+        <a asp-controller="ServiceRequest" asp-action="Create" class="nexo-button nexo-button-outline">Solicitar servicio</a>
+        <a asp-controller="Client" asp-action="CreateQuoteRequest" class="nexo-button nexo-button-outline">Solicitar cotización</a>
+    </div>
 </section>
 
 @section Scripts {

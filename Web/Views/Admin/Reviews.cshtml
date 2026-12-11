@@ -1,40 +1,76 @@
 @using Core.Application.Interfaces
 @model List<Core.Application.DTOs.Review.PublicReviewDto>
 @{
+    Layout = "_NexoLayout";
     ViewData["Title"] = "Moderación de reseñas";
+    var pendingAlerts = Model.Count(review => review.SupportAlertPending);
 }
 
-<h2>Moderación de reseñas</h2>
-<partial name="_StatusMessage" />
-<p>Alertas de soporte pendientes: <strong>@Model.Count(r => r.SupportAlertPending)</strong></p>
+<section class="nexo-work-panel nexo-flow" aria-labelledby="moderation-title">
+    <header class="nexo-page-heading">
+        <h1 id="moderation-title">Moderación de reseñas</h1>
+        <p>Alertas de soporte pendientes: <strong>@pendingAlerts</strong></p>
+    </header>
+    <partial name="_NexoStatusMessage" />
 
-@foreach (var review in Model)
-{
-    <article class="card mb-3">
-        <div class="card-body">
-            <strong>@review.AuthorName</strong> · @review.Rating/5 · @review.CreatedAt.ToString("dd/MM/yyyy")
-            @if (review.SupportAlertPending) { <span class="badge bg-danger">Alerta de soporte</span> }
-            @if (review.IsHidden) { <span class="badge bg-secondary">Oculta</span> }
-            <p>@review.Comment</p>
-            <div class="review-photos">
-                @foreach (var url in review.PhotoUrls)
-                {
-                    <img src="@url" alt="Fotografía adjunta" class="review-photo" />
-                }
-            </div>
-            @foreach (var reason in review.ReportReasons)
+    @if (Model.Count == 0)
+    {
+        <p class="nexo-subtle">Aún no hay reseñas para moderar.</p>
+    }
+    else
+    {
+        <div class="nexo-service-list">
+            @foreach (var review in Model)
             {
-                <div class="text-danger">Reporte: @reason</div>
+                <article class="nexo-service">
+                    <div class="nexo-service-heading">
+                        <h2>@review.AuthorName</h2>
+                        <span class="nexo-subtle">@review.CreatedAt.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <div class="nexo-inline-actions">
+                        <p class="nexo-rating">★ @review.Rating de 5</p>
+                        @if (review.SupportAlertPending)
+                        {
+                            <span class="nexo-service-status">Alerta de soporte</span>
+                        }
+                        @if (review.IsHidden)
+                        {
+                            <span class="nexo-service-status">Oculta</span>
+                        }
+                    </div>
+                    <p class="nexo-service-description">@review.Comment</p>
+                    @if (review.PhotoUrls.Count > 0)
+                    {
+                        <div class="nexo-photo-grid">
+                            @foreach (var url in review.PhotoUrls)
+                            {
+                                <img src="@url" alt="Fotografía adjunta a la reseña" loading="lazy" />
+                            }
+                        </div>
+                    }
+                    @if (review.ReportReasons.Count > 0)
+                    {
+                        <ul class="nexo-report-reasons">
+                            @foreach (var reason in review.ReportReasons)
+                            {
+                                <li>Reporte: @reason</li>
+                            }
+                        </ul>
+                    }
+                    <form asp-action="Moderate" method="post" class="nexo-inline-actions" aria-label="Moderar reseña de @review.AuthorName">
+                        <input type="hidden" name="reviewId" value="@review.Id" />
+                        <button type="submit" name="moderation" value="@(review.IsHidden ? ModerationAction.Restore : ModerationAction.Hide)"
+                                class="nexo-button nexo-button-secondary">@(review.IsHidden ? "Restaurar" : "Ocultar")</button>
+                        @if (review.SupportAlertPending || review.ReportReasons.Count > 0)
+                        {
+                            <button type="submit" name="moderation" value="@ModerationAction.CloseAlerts"
+                                    class="nexo-button nexo-button-primary">Marcar como atendida</button>
+                        }
+                        <button type="submit" name="moderation" value="@ModerationAction.Delete"
+                                class="nexo-button nexo-button-danger" onclick="return confirm('¿Quieres eliminar esta reseña?');">Eliminar reseña</button>
+                    </form>
+                </article>
             }
-            <form asp-action="Moderate" method="post" class="mt-2 d-flex gap-2">
-                <input type="hidden" name="reviewId" value="@review.Id" />
-                <button name="moderation" value="@(review.IsHidden ? ModerationAction.Restore : ModerationAction.Hide)" class="btn btn-warning btn-sm">@(review.IsHidden ? "Restaurar" : "Ocultar")</button>
-                <button name="moderation" value="@ModerationAction.Delete" class="btn btn-danger btn-sm">Eliminar</button>
-                @if (review.SupportAlertPending || review.ReportReasons.Count > 0)
-                {
-                    <button name="moderation" value="@ModerationAction.CloseAlerts" class="btn btn-outline-secondary btn-sm">Marcar atendida</button>
-                }
-            </form>
         </div>
-    </article>
-}
+    }
+</section>

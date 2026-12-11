@@ -5,6 +5,7 @@
     ViewData["NexoServiceList"] = true;
 
     var request = Model.Request;
+    var isCancelled = request.Status == ServiceRequestStatus.Cancelled;
     var specialty = Enum.TryParse<Specialty>(request.ProfessionalSpecialty, out var value)
         ? value.GetDisplayName()
         : request.ProfessionalSpecialty;
@@ -21,7 +22,7 @@
     <section class="nexo-service" aria-labelledby="service-request-title">
         <div class="nexo-service-heading">
             <h2 id="service-request-title">Solicitud #@request.Id</h2>
-            <p class="nexo-service-status">@request.Status.ToSpanishText()</p>
+            <partial name="_ServiceRequestStatusBadge" model="request.Status" />
         </div>
         <dl class="nexo-service-details">
             <div>
@@ -36,6 +37,13 @@
                 <dt>Dirección del servicio</dt>
                 <dd>@request.Address</dd>
             </div>
+            @if (isCancelled || !string.IsNullOrWhiteSpace(request.StatusReason))
+            {
+                <div>
+                    <dt>@(isCancelled ? "Motivo de cancelación" : "Motivo")</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(request.StatusReason) ? "No se registró un motivo." : request.StatusReason)</dd>
+                </div>
+            }
         </dl>
         <p class="nexo-service-description">@request.Description</p>
     </section>
@@ -54,7 +62,7 @@
             <a asp-controller="Review" asp-action="Create" asp-route-id="@request.Id" class="nexo-button nexo-button-primary">Calificar servicio</a>
         </section>
     }
-    else if (request.Status != ServiceRequestStatus.Completed)
+    else if (!request.Status.IsFinal())
     {
         <p class="nexo-subtle">Podrás calificar el servicio cuando esté completado.</p>
     }
@@ -68,7 +76,7 @@
                 {
                     <article class="nexo-service">
                         <partial name="_NexoServiceReview" model="review" />
-                        <form asp-controller="Reputation" asp-action="Report" method="post" class="nexo-form">
+                        <form asp-controller="Reputation" asp-action="Report" method="post" class="nexo-form" novalidate>
                             <input type="hidden" name="reviewId" value="@review.Id" />
                             <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
                             <div class="nexo-field">

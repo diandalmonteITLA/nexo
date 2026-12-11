@@ -29,7 +29,7 @@
         <section class="nexo-service" aria-labelledby="sent-quote-title">
             <div class="nexo-service-heading">
                 <h2 id="sent-quote-title">Tu propuesta</h2>
-                <p class="nexo-service-status">@quote.Status.ToSpanishText()</p>
+                <span class="nexo-service-status" data-status="@quote.Status">@quote.Status.ToSpanishText()</span>
             </div>
             <dl class="nexo-service-details">
                 <div><dt>Monto estimado</dt><dd>RD$ @quote.Amount.ToString("N2")</dd></div>

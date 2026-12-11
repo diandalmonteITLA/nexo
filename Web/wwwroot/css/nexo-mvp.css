@@ -430,7 +430,7 @@ a {
     font-weight: 700;
 }
 
-.nexo-category-options, .nexo-results-actions {
+.nexo-category-options {
     display: flex;
     flex-wrap: wrap;
     gap: .5rem;
@@ -470,6 +470,10 @@ a {
 .nexo-results-heading p, #distance-status {
     margin-top: .25rem;
     font-size: .875rem;
+}
+
+.nexo-results-actions {
+    margin-top: 1rem;
 }
 
 .nexo-distance {
@@ -614,6 +618,14 @@ a {
     margin-bottom: .75rem;
 }
 
+.nexo-page-section.nexo-flow {
+    gap: .875rem;
+}
+
+.nexo-page-section.nexo-flow > h2 {
+    margin: 0;
+}
+
 .nexo-profile-account {
     margin-top: 1.5rem;
 }
@@ -675,6 +687,8 @@ a {
     padding: 1rem;
     border: 1px solid var(--nexo-line);
     border-radius: .75rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .nexo-service-description {
@@ -694,9 +708,98 @@ a {
     font-weight: 700;
 }
 
+.nexo-service-status[data-status="Pending"] {
+    background: #fff2d6;
+    color: #6d4a15;
+}
+
+.nexo-service-status[data-status="Accepted"] {
+    color: var(--nexo-blue);
+}
+
+.nexo-service-status:is([data-status="InProgress"], [data-status="Quoted"]) {
+    background: #dff4ff;
+    color: #185270;
+}
+
+.nexo-service-status[data-status="Completed"] {
+    background: #e5f5eb;
+    color: #205d3e;
+}
+
+.nexo-service-status[data-status="Rejected"] {
+    background: #fff0f0;
+    color: var(--nexo-danger);
+}
+
+.nexo-service-status:is([data-status="Cancelled"], [data-status="Closed"], [data-status="Declined"]) {
+    background: #eaeef4;
+    color: var(--nexo-muted);
+}
+
 .nexo-flow {
     display: grid;
     gap: 1.25rem;
+}
+
+.nexo-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.nexo-filter-panel {
+    padding: clamp(.75rem, 3vw, 1rem);
+    border: 1px solid var(--nexo-line);
+    border-radius: .75rem;
+    background: #f4f8ff;
+}
+
+.nexo-action-forms {
+    display: grid;
+    gap: .75rem;
+}
+
+.nexo-action-forms button, .nexo-disclosure button {
+    justify-self: start;
+}
+
+.nexo-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nexo-rating {
+    color: var(--nexo-blue);
+    font-weight: 700;
+}
+
+.nexo-disclosure > summary {
+    min-height: 2.75rem;
+    align-content: center;
+    color: var(--nexo-blue);
+    cursor: pointer;
+}
+
+.nexo-disclosure .nexo-form {
+    margin-top: .5rem;
+}
+
+.nexo-report-reasons {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+}
+
+.nexo-work-samples {
+    margin-top: 1rem;
+}
+
+.nexo-work-sample {
+    aspect-ratio: 16 / 9;
+    border-radius: .625rem;
+    background: linear-gradient(145deg, #eef5ff, var(--nexo-sky));
 }
 
 .nexo-flow .nexo-page-heading,
@@ -743,6 +846,11 @@ a {
     max-block-size: 22rem;
     overflow-y: auto;
     padding: .25rem;
+}
+
+.nexo-recipient-list[hidden],
+.nexo-recipient-list .nexo-role-option[hidden] {
+    display: none;
 }
 
 .nexo-rating-options {

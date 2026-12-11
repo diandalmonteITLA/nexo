@@ -1,117 +1,85 @@
-@using Core.Domain.Enums
 @model Core.Application.ViewModels.ServiceRequest.ManageRequestsFilterViewModel
 @{
-    ViewData["Title"] = "Solicitudes de servicio";
-
-    var statusOptions = new[]
-    {
-        ServiceRequestStatus.Pending,
-        ServiceRequestStatus.Accepted,
-        ServiceRequestStatus.InProgress,
-        ServiceRequestStatus.Completed,
-        ServiceRequestStatus.Rejected,
-        ServiceRequestStatus.Cancelled
-    };
-
-    var hasFilters = Model.Status.HasValue
-        || !string.IsNullOrWhiteSpace(Model.Search)
-        || Model.DateFrom.HasValue
-        || Model.DateTo.HasValue;
+    Layout = "_NexoLayout";
+    ViewData["Title"] = "Gestionar solicitudes";
+    var hasFilters = Model.Status.HasValue || !string.IsNullOrWhiteSpace(Model.Search)
+        || Model.DateFrom.HasValue || Model.DateTo.HasValue;
 }
 
-<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<section class="nexo-work-panel nexo-flow" aria-labelledby="request-management-title">
+    <header class="nexo-page-heading nexo-service-heading">
+        <h1 id="request-management-title">Gestionar solicitudes</h1>
+        <a asp-controller="ServiceHistory" asp-action="Index" class="nexo-button nexo-button-secondary">Historial de servicios</a>
+    </header>
+    <partial name="_NexoStatusMessage" />
 
-<div class="container mt-4">
-    <h2 class="mb-3">Servicios solicitados</h2>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
-    }
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
-    }
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-    <form asp-controller="ProfessionalRequest" asp-action="Index" method="get" role="search" class="row g-3 align-items-end mb-4">
-        <div class="col-md-3">
-            <label for="search" class="form-label">Buscar</label>
-            <input id="search" name="search" type="search" value="@Model.Search" maxlength="120"
-                   class="form-control" placeholder="N.º de solicitud o cliente" />
+    <form asp-action="Index" method="get" class="nexo-form nexo-filter-panel" role="search" aria-label="Filtrar solicitudes">
+        <div asp-validation-summary="ModelOnly" class="nexo-form-error" role="alert"></div>
+        <div class="nexo-field-row">
+            <div class="nexo-field">
+                <label asp-for="Search">Buscar</label>
+                <input asp-for="Search" type="search" maxlength="120" placeholder="N.º de solicitud o cliente" />
+            </div>
+            <div class="nexo-field">
+                <label asp-for="Status">Estado</label>
+                <select asp-for="Status">
+                    <option value="">Todos los estados</option>
+                    @foreach (var status in Enum.GetValues<ServiceRequestStatus>())
+                    {
+                        <option value="@status">@status.ToSpanishText()</option>
+                    }
+                </select>
+                <span asp-validation-for="Status" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="DateFrom">Desde</label>
+                <input asp-for="DateFrom" type="date" />
+                <span asp-validation-for="DateFrom" class="nexo-field-error"></span>
+            </div>
+            <div class="nexo-field">
+                <label asp-for="DateTo">Hasta</label>
+                <input asp-for="DateTo" type="date" />
+                <span asp-validation-for="DateTo" class="nexo-field-error"></span>
+            </div>
         </div>
-        <div class="col-md-2">
-            <label for="status" class="form-label">Estado</label>
-            <select id="status" name="status" class="form-select">
-                <option value="">Todos</option>
-                @foreach (var option in statusOptions)
-                {
-                    <option value="@option" selected="@(Model.Status == option)">@option.GetDisplayName()</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label for="dateFrom" class="form-label">Desde</label>
-            <input id="dateFrom" name="dateFrom" type="date" class="form-control"
-                   value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" />
-        </div>
-        <div class="col-md-2">
-            <label for="dateTo" class="form-label">Hasta</label>
-            <input id="dateTo" name="dateTo" type="date" class="form-control"
-                   value="@(Model.DateTo?.ToString("yyyy-MM-dd"))" />
-        </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
-            @if (hasFilters)
+        <div class="nexo-inline-actions">
+            <button type="submit" class="nexo-button nexo-button-primary">Aplicar filtros</button>
+            @if (hasFilters || !ViewData.ModelState.IsValid)
             {
-                <a asp-controller="ProfessionalRequest" asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                <a asp-action="Index" class="nexo-button nexo-button-secondary">Limpiar filtros</a>
             }
         </div>
     </form>
 
-    @if (!Model.Requests.Any())
+    @if (ViewData.ModelState.IsValid && Model.Requests.Count == 0)
     {
-        <div class="alert alert-info">
-            @(hasFilters
-                ? "No se encontraron solicitudes con los filtros indicados."
-                : "Todavía no tienes solicitudes de servicio.")
+        <section class="nexo-page-section">
+            <h2>@(hasFilters ? "No hay solicitudes que coincidan" : "Aún no tienes solicitudes de servicio")</h2>
+            @if (hasFilters)
+            {
+                <p class="nexo-subtle">Prueba con otro cliente, estado o rango de fechas.</p>
+            }
+        </section>
+    }
+    else if (Model.Requests.Count > 0)
+    {
+        <div class="nexo-service-list">
+            @foreach (var request in Model.Requests)
+            {
+                <article class="nexo-service" aria-labelledby="managed-request-@request.Id">
+                    <div class="nexo-service-heading">
+                        <h2 id="managed-request-@request.Id">@request.ClientName</h2>
+                        <partial name="_ServiceRequestStatusBadge" model="request.Status" />
+                    </div>
+                    <p class="nexo-service-description">@request.Description</p>
+                    <dl class="nexo-service-details">
+                        <div><dt>Solicitud</dt><dd>#@request.Id</dd></div>
+                        <div><dt>Fecha programada</dt><dd>@request.ScheduledDate.ToString("dd/MM/yyyy") · @request.ScheduledTime</dd></div>
+                        <div><dt>Recibida el</dt><dd>@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</dd></div>
+                    </dl>
+                    <a asp-action="Detail" asp-route-id="@request.Id" class="nexo-button nexo-button-secondary nexo-service-action">Ver detalle</a>
+                </article>
+            }
         </div>
     }
-    else
-    {
-        <p class="text-muted">@Model.Requests.Count solicitud(es)</p>
-
-        <div class="table-responsive">
-            <table class="table table-striped table-bordered align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>#</th>
-                        <th>Cliente</th>
-                        <th>Servicio solicitado</th>
-                        <th>Solicitada el</th>
-                        <th>Programada</th>
-                        <th>Estado</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model.Requests)
-                    {
-                        <tr>
-                            <td>@item.Id</td>
-                            <td>@item.ClientName</td>
-                            <td>@item.Description</td>
-                            <td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
-                            <td>@item.ScheduledDate.ToString("dd/MM/yyyy") - @item.ScheduledTime</td>
-                            <td><partial name="_ServiceRequestStatusBadge" model="item.Status" /></td>
-                            <td class="text-nowrap">
-                                <a asp-controller="ProfessionalRequest" asp-action="Detail" asp-route-id="@item.Id"
-                                   class="btn btn-sm btn-outline-primary">Ver detalle</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</div>
+</section>

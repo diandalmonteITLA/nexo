@@ -1,4 +1,43 @@
 (() => {
+    const quoteCategory = document.querySelector("[data-quote-category]");
+    if (quoteCategory) {
+        const list = quoteCategory.form.querySelector(".nexo-recipient-list");
+        const help = document.getElementById("quote-recipient-help");
+        const recipients = Array.from(list.querySelectorAll("[data-quote-specialty]"), option => ({
+            option,
+            checkbox: option.querySelector("input")
+        }));
+
+        function filterRecipients() {
+            const category = quoteCategory.value;
+            let matches = 0;
+
+            for (const { option, checkbox } of recipients) {
+                const inCategory = option.dataset.quoteSpecialty === category;
+                option.hidden = !inCategory;
+                checkbox.disabled = !inCategory;
+
+                if (inCategory) {
+                    matches++;
+                } else {
+                    checkbox.checked = false;
+                }
+            }
+
+            list.hidden = matches === 0;
+            if (!category) {
+                help.textContent = "Selecciona una categoría para ver los profesionales disponibles.";
+            } else if (matches === 0) {
+                help.textContent = "No hay profesionales disponibles en esta categoría.";
+            } else {
+                help.textContent = "Selecciona uno o más profesionales para comparar sus propuestas.";
+            }
+        }
+
+        quoteCategory.addEventListener("change", filterRecipients);
+        filterRecipients();
+    }
+
     for (const field of document.querySelectorAll("[data-character-count]")) {
         const counter = document.getElementById(field.dataset.characterCount);
         const updateCount = () => {

@@ -7,7 +7,10 @@
 <section class="nexo-work-panel" aria-labelledby="received-requests-title">
     <header class="nexo-page-heading nexo-service-heading">
         <h1 id="received-requests-title">Solicitudes recibidas</h1>
-        <a asp-controller="ProfessionalRequest" asp-action="Index" class="nexo-button nexo-button-secondary">Gestionar solicitudes</a>
+        <div class="nexo-inline-actions">
+            <a asp-controller="ServiceHistory" asp-action="Index" class="nexo-button nexo-button-secondary">Historial</a>
+            <a asp-controller="ProfessionalRequest" asp-action="Index" class="nexo-button nexo-button-primary">Gestionar solicitudes</a>
+        </div>
     </header>
 
     <partial name="_NexoStatusMessage" />
